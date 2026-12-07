@@ -1,22 +1,28 @@
 import { useEffect, useState } from 'react';
 import {
-  Alert, Box, Button, Chip, LinearProgress, Link, Paper, Stack, Table, TableBody, TableCell,
+  Alert, Box, Button, Chip, FormControlLabel, LinearProgress, Link, Paper, Stack, Switch, Table, TableBody, TableCell,
   TableContainer, TableHead, TableRow, Typography,
 } from '@mui/material';
 import OzetKarti from './OzetKarti.jsx';
 import DersPlaniTablosu from './DersPlaniTablosu.jsx';
 import ProtokolTablosu from './ProtokolTablosu.jsx';
+import AkademikDurum from './AkademikDurum.jsx';
+import UyariListesi from './UyariListesi.jsx';
+import Kararlar from './Kararlar.jsx';
 import { useIslemDialog } from './IslemDialog.jsx';
 import { api } from '../api.js';
 import { kararVer } from '../planKarari.js';
 import { PROGRAM, OGRENCI_DURUMU, ONAY_DURUMU, BELGE_TURU, boyutYaz, donemAdi } from '../etiketler.js';
 
-// Öğrenci kartı: kimlik, AKTS özeti, ders planı ve takibi, protokol ve belge arşivi.
+// Öğrenci kartı: kimlik, kural uyarıları, AKTS özeti, ders planı ve takibi, protokol, akademik durum
+// (GANO, izinli dönemler), kararlar ve belge arşivi.
 // Üç rol aynı kartı görür. rol: KOORDINATOR işlem yapar, OGRENCI kendi kayıtlarını girer, BOLUM_BASKANI yalnız görür.
 export default function OgrenciKarti({ kart, rol, yenile, ustDugme, belgeDugmesi }) {
   const [islemAc, islemPenceresi] = useIslemDialog();
   const [secenekler, setSecenekler] = useState({ donemler: [], harfNotlari: [] });
   const [hata, setHata] = useState('');
+  const [kapaliUyarilar, setKapaliUyarilar] = useState(false);
+  const uyarilar = kart.uyarilar.filter((u) => kapaliUyarilar || u.durum === 'ACIK');
   const { akts } = kart;
   const yuzde = akts.gerekli ? Math.min(Math.round((akts.tamamlanan / akts.gerekli) * 100), 100) : 0;
   const koordinator = rol === 'KOORDINATOR';
@@ -47,6 +53,20 @@ export default function OgrenciKarti({ kart, rol, yenile, ustDugme, belgeDugmesi
         </Typography>
       </Paper>
 
+      <Paper sx={{ mb: 3 }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', p: 2, pb: 0 }}>
+          <Typography variant="h6" sx={{ flexGrow: 1 }}>Yönerge Uyarıları</Typography>
+          <FormControlLabel
+            control={<Switch size="small" checked={kapaliUyarilar} onChange={(e) => setKapaliUyarilar(e.target.checked)} />}
+            label="Kapatılanlar"
+          />
+        </Box>
+        <UyariListesi
+          uyarilar={uyarilar} koordinator={koordinator} islemAc={islemAc} yenile={yenile} ogrenciId={kart.id}
+          bosMetin="Açık uyarı yok."
+        />
+      </Paper>
+
       <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ mb: 2 }}>
         <OzetKarti etiket="Gerekli AKTS (protokol)" deger={akts.gerekli ?? '—'} />
         <OzetKarti etiket="Tamamlanan AKTS" deger={akts.tamamlanan} />
@@ -69,6 +89,9 @@ export default function OgrenciKarti({ kart, rol, yenile, ustDugme, belgeDugmesi
       />
 
       <ProtokolTablosu protokol={kart.protokol} protokolAdi={kart.protokolAdi} />
+
+      <AkademikDurum kart={kart} koordinator={koordinator} donemler={secenekler.donemler} islemAc={islemAc} yenile={yenile} />
+      <Kararlar kart={kart} koordinator={koordinator} islemAc={islemAc} yenile={yenile} />
 
       <TableContainer component={Paper} sx={{ mt: 3 }}>
         <Box sx={{ display: 'flex', alignItems: 'center', p: 2 }}>

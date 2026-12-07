@@ -6,9 +6,11 @@ import { dogrula, gerekce, gerekceSemasi, hataVarsaGonder, kararSemasi, kimlik }
 import { notSonucu } from '../lib/kuralAyarlari.js';
 import { planDurumunuGuncelle } from '../lib/dersDurumu.js';
 import { girisGerekli, rolGerekli } from '../middleware/kimlik.js';
+import { kurallariCalistir } from '../services/kuralMotoru.js';
 
 // Dönem işlemleri: dönem başında o dönem alınan derslerin girişi (ders denemesi),
 // dönem sonunda not girişi (transkript zorunlu) ve koordinatörün düzeltme ve iptali.
+// Onaylı kayıt değişince öğrencinin kuralları yeniden çalıştırılır.
 const router = Router();
 router.use(girisGerekli);
 
@@ -73,6 +75,7 @@ router.post('/denemeler', rolGerekli('OGRENCI'), async (req, res, next) => {
       return { deneme };
     });
     if (hataVarsaGonder(res, sonuc)) return;
+    await kurallariCalistir(req.params.id);
     res.status(201).json({ deneme: sonuc.deneme });
   } catch (e) {
     if (e.code === 'P2002') return res.status(409).json({ hata: 'Bu ders bu dönem için zaten girilmiş.' });
@@ -153,9 +156,10 @@ router.post('/denemeler/:id/karar', rolGerekli('KOORDINATOR'), async (req, res, 
         },
         ipAdresi: req.ip,
       }, tx);
-      return { deneme: yeni };
+      return { deneme: yeni, ogrenciId: eski.planDersi.ogrenciId };
     });
     if (hataVarsaGonder(res, sonuc)) return;
+    await kurallariCalistir(sonuc.ogrenciId);
     res.json({ deneme: sonuc.deneme });
   } catch (e) {
     next(e);
@@ -188,9 +192,10 @@ router.post('/denemeler/:id/duzelt', rolGerekli('KOORDINATOR'), async (req, res,
         yeniDeger: { ders: eski.planDersi.ders.kod, harfNotu: yeni.harfNotu, sonuc: yeni.sonuc, dersDurumu: durum?.yeni, gerekce: veri.gerekce },
         ipAdresi: req.ip,
       }, tx);
-      return { deneme: yeni };
+      return { deneme: yeni, ogrenciId: eski.planDersi.ogrenciId };
     });
     if (hataVarsaGonder(res, sonuc)) return;
+    await kurallariCalistir(sonuc.ogrenciId);
     res.json({ deneme: sonuc.deneme });
   } catch (e) {
     next(e);
@@ -216,9 +221,10 @@ router.post('/denemeler/:id/iptal', rolGerekli('KOORDINATOR'), async (req, res, 
         yeniDeger: { onayDurumu: 'IPTAL', gerekce: veri.gerekce, dersDurumu: durum?.yeni },
         ipAdresi: req.ip,
       }, tx);
-      return { deneme: yeni };
+      return { deneme: yeni, ogrenciId: eski.planDersi.ogrenciId };
     });
     if (hataVarsaGonder(res, sonuc)) return;
+    await kurallariCalistir(sonuc.ogrenciId);
     res.json({ deneme: sonuc.deneme });
   } catch (e) {
     next(e);
@@ -322,9 +328,10 @@ router.post('/not-girisleri/:id/karar', rolGerekli('KOORDINATOR'), async (req, r
         yeniDeger: { ders, harfNotu: notlar.harfNotu, sonuc: notlar.sonuc, onayDurumu: 'ONAYLANDI', dersDurumu: durum?.yeni },
         ipAdresi: req.ip,
       }, tx);
-      return {};
+      return { ogrenciId: giris.deneme.planDersi.ogrenciId };
     });
     if (hataVarsaGonder(res, sonuc)) return;
+    if (sonuc.ogrenciId) await kurallariCalistir(sonuc.ogrenciId);
     res.json({ tamam: true });
   } catch (e) {
     next(e);

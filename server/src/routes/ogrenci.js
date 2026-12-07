@@ -34,10 +34,22 @@ router.post('/ogrenciler', rolGerekli('KOORDINATOR'), async (req, res, next) => 
     });
     res.status(201).json({ ogrenci });
   } catch (e) {
-    if (e.code === 'P2002') return res.status(409).json({ hata: 'Bu öğrenci numarası veya e-posta zaten kayıtlı.' });
+    if (e.code === 'P2002') return res.status(409).json({ hata: await kayitliOgrenciMesaji(sonuc.data) });
     next(e);
   }
 });
+
+// Öğrenci no benzersiz olduğu için bir öğrenci tek programda kayıtlıdır (S1).
+// Kaydı silinmiş yandal öğrencisi aynı yandala yeniden eklenemez (Y7, YDP Yön. Md. 7/11).
+async function kayitliOgrenciMesaji(yeni) {
+  const mevcut = await prisma.ogrenci.findUnique({ where: { ogrenciNo: yeni.ogrenciNo } });
+  if (!mevcut) return 'Bu e-posta başka bir öğrenciye kayıtlı.';
+  if (mevcut.programTuru === 'YDP' && mevcut.durum === 'KAYDI_SILINDI' && yeni.programTuru === 'YDP') {
+    return 'Kaydı silinmiş öğrenci aynı yandala yeniden eklenemez (YDP Yön. Md. 7/11).';
+  }
+  const program = mevcut.programTuru === 'CAP' ? 'Çift Anadal' : 'Yandal';
+  return `Bu öğrenci zaten ${program} öğrencisi olarak kayıtlı; bir öğrenci aynı anda yalnız bir programa kayıtlı olabilir.`;
+}
 
 // Koordinatör öğrenciye hesap açar. Kendi kendine kayıt yoktur.
 // E-posta gönderimi henüz kurulmadığı için geçici şifre bir kez koordinatöre gösterilir.

@@ -6,6 +6,7 @@ import OzetKarti from '../components/OzetKarti.jsx';
 import OgrenciTablosu from '../components/OgrenciTablosu.jsx';
 import IslemKaydiTablosu from '../components/IslemKaydiTablosu.jsx';
 import OnayBekleyenler from '../components/OnayBekleyenler.jsx';
+import AcikUyarilar from '../components/AcikUyarilar.jsx';
 import { api } from '../api.js';
 
 // Koordinatör ve bölüm başkanının ana paneli. Bölüm başkanı aynı bilgileri görür ama değiştiremez.
@@ -38,6 +39,7 @@ export default function YonetimPaneli({ baslik, saltOkunur = false }) {
       </Stack>
       <Stack spacing={3}>
         <OnayBekleyenler key={`onay-${surum}`} onaylayabilir={!saltOkunur} degisti={() => setSurum((s) => s + 1)} />
+        <AcikUyarilar key={`uyari-${surum}`} koordinator={!saltOkunur} degisti={() => setSurum((s) => s + 1)} />
         <OgrenciTablosu yonetebilir={!saltOkunur} degisti={() => setSurum((s) => s + 1)} />
         <IslemKaydiTablosu key={surum} />
       </Stack>

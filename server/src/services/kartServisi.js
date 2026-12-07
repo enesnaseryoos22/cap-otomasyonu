@@ -1,4 +1,5 @@
 import { prisma } from '../lib/prisma.js';
+import { kurallariDegerlendir } from './kuralMotoru.js';
 
 // Öğrencinin programına ait protokol: ÇAP'ta anadal bölümüne göre, YDP'de bölümden bağımsız.
 export function protokolBul(ogrenci, db = prisma) {
@@ -30,7 +31,8 @@ export const etkinPlan = (p) => ['ONAY_BEKLIYOR', 'ONAYLANDI'].includes(p.onayDu
 const DONEM = { select: { id: true, akademikYil: true, tur: true } };
 
 // Öğrenci kartı: kimlik, protokol (seçmeli yuvaları ve özel şartlar), ders planı (arşiv dahil),
-// her dersin tüm denemeleri ve not girişleri, belgeler ve AKTS özeti.
+// her dersin tüm denemeleri ve not girişleri, belgeler, AKTS özeti; anadal GANO geçmişi, izinli dönemler,
+// uyarılar (hesaplandıkları kural sürümüyle) ve kararlar.
 export async function kartGetir(ogrenciId) {
   const ogrenci = await prisma.ogrenci.findUnique({
     where: { id: ogrenciId },
@@ -39,6 +41,29 @@ export async function kartGetir(ogrenciId) {
       anadalBolumId: true,
       anadalBolum: { select: { ad: true } },
       kabulDonemi: DONEM,
+      anadalMezuniyetDonemi: DONEM,
+      ganoKayitlari: {
+        orderBy: [{ donem: { akademikYil: 'asc' } }, { donem: { tur: 'asc' } }, { olusturma: 'asc' }],
+        select: {
+          id: true, deger: true, kaynak: true, kaynakAciklama: true, iptal: true, iptalGerekcesi: true, olusturma: true,
+          donem: DONEM, giren: { select: { eposta: true } },
+        },
+      },
+      izinliDonemler: {
+        orderBy: { olusturma: 'asc' },
+        select: { id: true, tur: true, aciklama: true, iptal: true, iptalGerekcesi: true, olusturma: true, donem: DONEM },
+      },
+      uyarilar: {
+        orderBy: { olusturma: 'desc' },
+        select: {
+          id: true, kuralKodu: true, mesaj: true, hesaplananDeger: true, durum: true, kapatmaAciklamasi: true, kapanis: true, olusturma: true,
+          ayarlar: { select: { kuralAyari: { select: { id: true, anahtar: true, deger: true, dayanak: true, gecerlilikBaslangic: true } } } },
+        },
+      },
+      kararlar: {
+        orderBy: { olusturma: 'desc' },
+        select: { id: true, tur: true, gerekce: true, kararTarihi: true, iptal: true, iptalGerekcesi: true, olusturma: true, uyari: { select: { kuralKodu: true } } },
+      },
       planDersleri: {
         orderBy: [{ ders: { yariyil: 'asc' } }, { ders: { kod: 'asc' } }],
         select: {
@@ -91,9 +116,18 @@ export async function kartGetir(ogrenciId) {
     };
   });
 
+  // Açık uyarı bugünkü kontrolde hâlâ çıkıyor mu? Çıkmıyorsa koordinatör kapatabilir.
+  const guncelSonuclar = await kurallariDegerlendir(ogrenci.id);
+  const uyarilar = ogrenci.uyarilar.map((u) => ({
+    ...u,
+    guncel: u.durum === 'ACIK' ? guncelSonuclar.some((s) => s.kod === u.kuralKodu && s.mesaj === u.mesaj) : null,
+  }));
+
   const { anadalBolumId, ...kimlik } = ogrenci;
   return {
     ...kimlik,
+    uyarilar,
+    ganoKayitlari: ogrenci.ganoKayitlari.map((g) => ({ ...g, deger: Number(g.deger) })),
     protokolAdi: protokol?.ad ?? null,
     protokol: protokol ? { satirlar, ozelSartlar: protokol.ozelSartlar } : null,
     akts: {

@@ -4,6 +4,7 @@ import { prisma } from '../lib/prisma.js';
 import { islemKaydet } from '../lib/islemKaydi.js';
 import { dogrula, gerekce, gerekceSemasi, hataVarsaGonder, kararSemasi, kimlik } from '../lib/istek.js';
 import { girisGerekli, rolGerekli } from '../middleware/kimlik.js';
+import { kurallariCalistir } from '../services/kuralMotoru.js';
 import { kartGetir, protokolBul } from '../services/kartServisi.js';
 
 const router = Router();
@@ -131,6 +132,7 @@ router.post('/plan/:id/karar', rolGerekli('KOORDINATOR'), async (req, res, next)
       return { plan: yeni };
     });
     if (hataVarsaGonder(res, sonuc)) return;
+    await kurallariCalistir(sonuc.plan.ogrenciId);
     res.json({ plan: sonuc.plan });
   } catch (e) {
     next(e);
@@ -165,6 +167,7 @@ router.post('/ogrenciler/:id/plan', rolGerekli('KOORDINATOR'), async (req, res, 
       return { plan };
     });
     if (hataVarsaGonder(res, sonuc)) return;
+    await kurallariCalistir(sonuc.plan.ogrenciId);
     res.status(201).json({ plan: sonuc.plan });
   } catch (e) {
     if (e.code === 'P2002') return res.status(409).json({ hata: 'Bu ders öğrencinin planında zaten var.' });
@@ -196,6 +199,7 @@ async function planIslemi(req, res, next, { eylem, kontrol, degisiklik, kayit })
       return { plan: yeni };
     });
     if (hataVarsaGonder(res, sonuc)) return;
+    await kurallariCalistir(sonuc.plan.ogrenciId);
     res.json({ plan: sonuc.plan });
   } catch (e) {
     if (e.code === 'P2002') return res.status(409).json({ hata: 'Bu protokol satırı başka bir dersle karşılanıyor.' });

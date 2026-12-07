@@ -68,3 +68,23 @@ export function ayarDegeriYaz(deger) {
   }
   return String(deger ?? '');
 }
+
+export const GANO_KAYNAGI = { TRANSKRIPT: 'Transkript', OGRENCI_ISLERI: 'Öğrenci İşleri', DIGER: 'Diğer' };
+export const IZIN_TURU = { KAYIT_DONDURMA: 'Kayıt dondurma', MAZERET: 'Mazeret' };
+export const KARAR_TURU = { MEZUNIYET: 'Mezuniyet', SERTIFIKA: 'Yandal sertifikası', KAYIT_SILME: 'Kayıt silme' };
+export const secenekler = (sozluk) => Object.entries(sozluk).map(([deger, etiket]) => ({ deger, etiket }));
+
+// Uyarının önemi: etiket, renk ve önerilen karar (sistem uyarır, kararı koordinatör verir)
+export const UYARI_SEVIYESI = {
+  BILGI: { etiket: 'Bilgi', renk: 'info' },
+  UYARI: { etiket: 'Uyarı', renk: 'warning' },
+  KAYIT_SILME: { etiket: 'Kayıt silme', renk: 'error', karar: 'KAYIT_SILME' },
+  MEZUNIYET: { etiket: 'Mezuniyete uygun', renk: 'success', karar: 'MEZUNIYET' },
+  SERTIFIKA: { etiket: 'Sertifikaya uygun', renk: 'success', karar: 'SERTIFIKA' },
+};
+
+// Kural kodlarının kısa adı (TASLAK §6)
+export const KURAL_ADI = {
+  Ç1: 'Protokol karşılaştırması', Ç2: 'Anadal GANO', Ç3: 'Ders almama', Ç5: 'Azami süre', Ç6: 'Mezuniyet', Ç7: 'Ayrılan öğrenci',
+  Y1: 'Yandal ders planı', Y2: 'Anadal GANO', Y3: 'Yandal ortalaması', Y4: 'Ders almama', Y5: 'Sertifika', Y6: 'Ek süre',
+};
