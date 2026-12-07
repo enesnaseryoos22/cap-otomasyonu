@@ -37,6 +37,7 @@ export default function YonetimPaneli({ baslik, saltOkunur = false }) {
       <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ mb: 3 }}>
         <Button variant="outlined" component={RouterLink} to="/katalog">Ders Kataloğu ve Ders Talepleri</Button>
         <Button variant="outlined" component={RouterLink} to="/kurallar">Yönerge Kuralları</Button>
+        {!saltOkunur && <Button variant="outlined" component={RouterLink} to="/aktarim">Veri Aktarımı (CSV)</Button>}
       </Stack>
       <Stack spacing={3}>
         <OnayBekleyenler key={`onay-${surum}`} onaylayabilir={!saltOkunur} degisti={() => setSurum((s) => s + 1)} />

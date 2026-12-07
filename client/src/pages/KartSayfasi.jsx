@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
-import { Alert, Button, LinearProgress } from '@mui/material';
+import { Alert, Button, LinearProgress, Stack } from '@mui/material';
 import AnaDuzen from '../components/AnaDuzen.jsx';
 import OgrenciKarti from '../components/OgrenciKarti.jsx';
 import KatalogDialog from '../components/KatalogDialog.jsx';
 import BelgeYukleDialog from '../components/BelgeYukleDialog.jsx';
 import Mesajlar from '../components/Mesajlar.jsx';
 import KoordinatorNotlari from '../components/KoordinatorNotlari.jsx';
+import GecmisDersDugmesi from '../components/GecmisDersDugmesi.jsx';
 import { useIslemDialog } from '../components/IslemDialog.jsx';
 import { useOturum } from '../auth/Oturum.jsx';
 import { api } from '../api.js';
@@ -54,7 +55,12 @@ export default function KartSayfasi() {
         kart={kart}
         rol={kullanici.rol}
         yenile={yukle}
-        ustDugme={koordinator && <Button variant="contained" onClick={() => setKatalogAcik(true)}>Ders Ekle</Button>}
+        ustDugme={koordinator && (
+          <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+            <Button variant="contained" onClick={() => setKatalogAcik(true)}>Ders Ekle</Button>
+            <GecmisDersDugmesi ogrenciId={kart.id} islemAc={islemAc} yenile={yukle} />
+          </Stack>
+        )}
         belgeDugmesi={koordinator && <Button variant="contained" onClick={() => setBelgeAcik(true)}>Belge Yükle</Button>}
       />
       {koordinator && <KoordinatorNotlari ogrenciId={kart.id} islemAc={islemAc} />}

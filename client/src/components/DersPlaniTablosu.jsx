@@ -132,6 +132,7 @@ export default function DersPlaniTablosu({ kart, rol, donemler, harfNotlari, yen
         <Typography variant="body2" sx={{ whiteSpace: 'nowrap' }}>
           {donemAdi(d.alinanDonem)} · {d.harfNotu ?? '—'} · {DERS_DURUMU[d.sonuc]}
           {d.kaynak === 'GECMIS_AKTARIM' && ' · geçmiş aktarım'}
+          {d.kaynak === 'CSV_AKTARIM' && ' · CSV aktarımı'}
           {d.onayDurumu !== 'ONAYLANDI' && <> · <OnayEtiketi kayit={d} /></>}
           {koordinator && d.onayDurumu === 'ONAY_BEKLIYOR' && (
             <> {kucukDugme('Onayla', () => karar('/denemeler', d.id, 'ONAYLA'), 'success')}

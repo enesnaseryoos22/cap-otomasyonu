@@ -10,6 +10,7 @@ import KartSayfasi from './pages/KartSayfasi.jsx';
 import KatalogSayfasi from './pages/KatalogSayfasi.jsx';
 import KuralAyarlariSayfasi from './pages/KuralAyarlariSayfasi.jsx';
 import FormSayfasi from './pages/FormSayfasi.jsx';
+import AktarimSayfasi from './pages/AktarimSayfasi.jsx';
 
 const tema = createTheme({ palette: { primary: { main: '#1a3d6d' } } });
 
@@ -38,6 +39,9 @@ createRoot(document.getElementById('root')).render(
             } />
             <Route path="/kurallar" element={
               <RolKorumasi rol={['KOORDINATOR', 'BOLUM_BASKANI']}><KuralAyarlariSayfasi /></RolKorumasi>
+            } />
+            <Route path="/aktarim" element={
+              <RolKorumasi rol="KOORDINATOR"><AktarimSayfasi /></RolKorumasi>
             } />
             <Route path="/formlar/:form" element={
               <RolKorumasi rol={['KOORDINATOR', 'BOLUM_BASKANI', 'OGRENCI']}><FormSayfasi /></RolKorumasi>

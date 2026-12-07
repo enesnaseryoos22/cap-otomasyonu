@@ -14,7 +14,7 @@ const ETKIN = { onayDurumu: { in: ['ONAY_BEKLIYOR', 'ONAYLANDI'] }, durum: { not
 
 // Dersin protokolde karşıladığı satır: ders protokolde adıyla geçiyorsa o satır; seçmeli dersse
 // aynı türdeki boş seçmeli yuvası (önce dersin yarıyılındaki). Koordinatör sonradan değiştirebilir.
-async function protokolSatiriSec(tx, ogrenci, ders) {
+export async function protokolSatiriSec(tx, ogrenci, ders) {
   const protokol = await protokolBul(ogrenci, tx);
   if (!protokol) return null;
   const satir = protokol.satirlar.find((s) => s.dersId === ders.id);

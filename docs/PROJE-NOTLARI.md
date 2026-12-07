@@ -19,7 +19,7 @@ Bir özellik bitince kutusu işaretlenir. Demo kapsamındakiler **[30 Ekim]** il
 **Kapsam ve veri**
 - [x] Sistem yalnız BM içindir; başvuru ve seçim yoktur. Koordinatör, kabul edilen öğrenciyi ekler **[30 Ekim]**
 - [x] Öğrenci, ÇAP veya YDP olarak kayıtlıdır; ikisi aynı sistemde yönetilir
-- [ ] OBİS bağlantısı yok, ama tüm yazmalar tek servis katmanından geçer. Öğrenci no benzersiz anahtardır; CSV ile içe aktarılabilir
+- [x] OBİS bağlantısı yok, ama tüm yazmalar tek servis katmanından geçer. Öğrenci no benzersiz anahtardır; CSV ile içe aktarılabilir (Veri Aktarımı sayfası: öğrenci listesi ve geçmiş ders/not listesi; önizleme, satır satır hata, hepsi ya da hiçbiri)
 
 **Kullanıcılar ve giriş**
 - [x] Yalnız 3 rol vardır: Koordinatör, Öğrenci, Bölüm başkanı (salt okunur) **[30 Ekim]**
@@ -60,7 +60,7 @@ Bir özellik bitince kutusu işaretlenir. Demo kapsamındakiler **[30 Ekim]** il
 - [x] Sayısal kurallar ayarlardadır ve sürümlüdür; geçmiş kontroller yeniden yazılmaz
 - [x] Uyarılar koordinatöre ve öğrenciye gider. Yalnız onaylı kayıtlar hesaplanır; uyarı karar değildir
 - [x] Anadal GANO'yu yalnız koordinatör girer ve kaynağını yazar
-- [ ] Geçmiş dönem verisi onay kilidine takılmadan girilir
+- [x] Geçmiş dönem verisi onay kilidine takılmadan girilir (kartta "Geçmiş Ders Aktar" veya CSV; kayıtlar onaylı başlar, kaynağı işaretlenir)
 - [ ] Yalnız sentetik veri kullanılır; sızma testleri yapılır ve tasarım açıklamasında kısaca raporlanır
 
 ## 3. Kural parametreleri (önerilen ayar adları ve varsayılanlar)
