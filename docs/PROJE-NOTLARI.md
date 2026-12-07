@@ -30,9 +30,9 @@ Bir özellik bitince kutusu işaretlenir. Demo kapsamındakiler **[30 Ekim]** il
 - [x] Belge ve kayıtları onaylar veya gerekçesiyle reddeder **[30 Ekim]**
 - [ ] Öğrenciden ek belge veya bilgi ister; istek ve yanıt izlenir
 - [ ] Öğrenci kartına öğrencinin göremediği özel not ekler
-- [ ] Kuralları ve sistem ayarlarını girer ve günceller
+- [x] Kuralları ve sistem ayarlarını girer ve günceller
 - [x] Kaydı gerekçesiyle düzeltir veya iptal eder
-- [ ] Mezuniyet, sertifika ve kayıt silme kararını verir
+- [x] Mezuniyet, sertifika ve kayıt silme kararını verir
 
 **Öğrenci**
 - [x] İmzalı formları taratıp yükler **[30 Ekim]**
@@ -57,9 +57,9 @@ Bir özellik bitince kutusu işaretlenir. Demo kapsamındakiler **[30 Ekim]** il
 - [x] Hiçbir veri fiziksel olarak silinmez ("iptal")
 
 **Kurallar, mevcut öğrenciler, güvenlik**
-- [ ] Sayısal kurallar ayarlardadır ve sürümlüdür; geçmiş kontroller yeniden yazılmaz
-- [ ] Uyarılar koordinatöre ve öğrenciye gider. Yalnız onaylı kayıtlar hesaplanır; uyarı karar değildir
-- [ ] Anadal GANO'yu yalnız koordinatör girer ve kaynağını yazar
+- [x] Sayısal kurallar ayarlardadır ve sürümlüdür; geçmiş kontroller yeniden yazılmaz
+- [x] Uyarılar koordinatöre ve öğrenciye gider. Yalnız onaylı kayıtlar hesaplanır; uyarı karar değildir
+- [x] Anadal GANO'yu yalnız koordinatör girer ve kaynağını yazar
 - [ ] Geçmiş dönem verisi onay kilidine takılmadan girilir
 - [ ] Yalnız sentetik veri kullanılır; sızma testleri yapılır ve tasarım açıklamasında kısaca raporlanır
 

@@ -12,7 +12,16 @@ import Kararlar from './Kararlar.jsx';
 import { useIslemDialog } from './IslemDialog.jsx';
 import { api } from '../api.js';
 import { kararVer } from '../planKarari.js';
-import { PROGRAM, OGRENCI_DURUMU, ONAY_DURUMU, BELGE_TURU, boyutYaz, donemAdi } from '../etiketler.js';
+import { PROGRAM, OGRENCI_DURUMU, ONAY_DURUMU, BELGE_TURU, boyutYaz, donemAdi, donemSecenekleri } from '../etiketler.js';
+
+// Programa göre yazdırılabilecek resmî formlar (pages/FormSayfasi.jsx)
+const FORMLAR = {
+  CAP: [{ deger: 'form01', etiket: 'FORM01 – Çift Anadal Ders Kayıt Formu' }],
+  YDP: [
+    { deger: 'yandal-protokol', etiket: 'Yan Dal Kabul ve Ders Protokol Formu' },
+    { deger: 'yandal-kayit', etiket: 'Yan Dal Ders Kayıt Formu' },
+  ],
+};
 
 // Öğrenci kartı: kimlik, kural uyarıları, AKTS özeti, ders planı ve takibi, protokol, akademik durum
 // (GANO, izinli dönemler), kararlar ve belge arşivi.
@@ -30,6 +39,24 @@ export default function OgrenciKarti({ kart, rol, yenile, ustDugme, belgeDugmesi
   useEffect(() => {
     api('/donemler').then(setSecenekler).catch((e) => setHata(e.message));
   }, []);
+
+  // Form seçilir; dönemlik formlarda o dönem alınan dersler yazılır. Form yeni sekmede açılır.
+  const formYazdir = () => {
+    const sonDonem = kart.planDersleri.flatMap((p) => p.denemeler).map((d) => d.alinanDonem)
+      .sort((a, b) => `${b.akademikYil}${b.tur}`.localeCompare(`${a.akademikYil}${a.tur}`))[0];
+    islemAc({
+      baslik: 'Form Yazdır',
+      aciklama: 'Form sistemdeki bilgilerle doldurulur. Yazdırılıp imzalanan form "Belge Yükle" ile sisteme yüklenir.',
+      alanlar: [
+        { ad: 'form', etiket: 'Form', tur: 'secim', baslangic: FORMLAR[kart.programTuru][0].deger, secenekler: FORMLAR[kart.programTuru] },
+        { ad: 'donem', etiket: 'Dönem (ders kayıt formu için)', tur: 'secim', baslangic: sonDonem?.id ?? secenekler.donemler[0]?.id ?? '', secenekler: donemSecenekleri(secenekler.donemler) },
+      ],
+      dugme: 'Formu Aç',
+      gonder: async ({ form, donem }) => {
+        window.open(`/formlar/${form}?ogrenci=${kart.id}&donem=${donem}`, '_blank', 'noopener');
+      },
+    });
+  };
 
   async function belgeKarari(id, tur) {
     setHata('');
@@ -51,6 +78,7 @@ export default function OgrenciKarti({ kart, rol, yenile, ustDugme, belgeDugmesi
         <Typography color="text.secondary">
           Kabul dönemi: {donemAdi(kart.kabulDonemi)} · Durum: {OGRENCI_DURUMU[kart.durum]}
         </Typography>
+        <Button size="small" variant="outlined" sx={{ mt: 1 }} onClick={formYazdir}>Form Yazdır</Button>
       </Paper>
 
       <Paper sx={{ mb: 3 }}>
