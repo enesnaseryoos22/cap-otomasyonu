@@ -46,8 +46,8 @@ export default function SifreDegistirSayfasi() {
   }
 
   return (
-    <Box sx={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', bgcolor: 'grey.100', p: 2 }}>
-      <Paper component="form" onSubmit={gonder} sx={{ p: 4, width: 420 }}>
+    <Box sx={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', bgcolor: 'primary.main', p: 2 }}>
+      <Paper component="form" onSubmit={gonder} sx={{ p: { xs: 3, sm: 4 }, width: '100%', maxWidth: 420, borderTop: 4, borderTopColor: 'secondary.main' }}>
         <Typography variant="h5" gutterBottom>Şifre Değiştir</Typography>
         <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>{kullanici.eposta}</Typography>
         {zorunlu && (

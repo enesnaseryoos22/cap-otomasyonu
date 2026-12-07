@@ -10,7 +10,7 @@ import OgrenciEkleDialog from './OgrenciEkleDialog.jsx';
 
 // yonetebilir: yalnız koordinatör öğrenci ekler ve hesap açar (bölüm başkanı yalnız görür).
 export default function OgrenciTablosu({ yonetebilir = false, degisti = () => {} }) {
-  const [ogrenciler, setOgrenciler] = useState([]);
+  const [ogrenciler, setOgrenciler] = useState(null); // null: yükleniyor
   const [hata, setHata] = useState('');
   const [ekleAcik, setEkleAcik] = useState(false);
   const [hesap, setHesap] = useState(null); // yeni açılan hesabın geçici şifresi
@@ -46,39 +46,48 @@ export default function OgrenciTablosu({ yonetebilir = false, degisti = () => {}
         {yonetebilir && <Button variant="contained" onClick={() => setEkleAcik(true)}>Öğrenci Ekle</Button>}
       </Box>
       {hata && <Alert severity="error" sx={{ mx: 2, mb: 2 }} onClose={() => setHata('')}>{hata}</Alert>}
-      <Table size="small">
-        <TableHead>
-          <TableRow>
-            <TableCell>Öğrenci No</TableCell>
-            <TableCell>Ad Soyad</TableCell>
-            <TableCell>Program</TableCell>
-            <TableCell>Anadal</TableCell>
-            <TableCell>Kabul Dönemi</TableCell>
-            <TableCell>Durum</TableCell>
-            <TableCell>Hesap</TableCell>
-          </TableRow>
-        </TableHead>
-        <TableBody>
-          {ogrenciler.map((o) => (
-            <TableRow key={o.id}>
-              <TableCell>{o.ogrenciNo}</TableCell>
-              <TableCell>
-                <Link component={RouterLink} to={`/ogrenci-karti/${o.id}`}>{o.adSoyad}</Link>
-              </TableCell>
-              <TableCell>{PROGRAM[o.programTuru]}</TableCell>
-              <TableCell>{o.anadalBolum.kod}</TableCell>
-              <TableCell>{donemAdi(o.kabulDonemi)}</TableCell>
-              <TableCell>{OGRENCI_DURUMU[o.durum]}</TableCell>
-              <TableCell>
-                {o.kullaniciId && <Chip label="Açık" color="success" size="small" />}
-                {o.kullaniciId && yonetebilir && <Button size="small" onClick={() => sifreSifirla(o)}>Şifre Sıfırla</Button>}
-                {!o.kullaniciId && yonetebilir && <Button size="small" onClick={() => hesapAc(o)}>Hesap Aç</Button>}
-                {!o.kullaniciId && !yonetebilir && <Chip label="Açılmadı" size="small" />}
-              </TableCell>
+      <Box sx={{ overflowX: 'auto' }}>
+        <Table size="small" sx={{ minWidth: 720 }}>
+          <TableHead>
+            <TableRow>
+              <TableCell>Öğrenci No</TableCell>
+              <TableCell>Ad Soyad</TableCell>
+              <TableCell>Program</TableCell>
+              <TableCell>Anadal</TableCell>
+              <TableCell>Kabul Dönemi</TableCell>
+              <TableCell>Durum</TableCell>
+              <TableCell>Hesap</TableCell>
             </TableRow>
-          ))}
-        </TableBody>
-      </Table>
+          </TableHead>
+          <TableBody>
+            {ogrenciler?.length === 0 && (
+              <TableRow>
+                <TableCell colSpan={7} sx={{ py: 4, textAlign: 'center', color: 'text.secondary' }}>
+                  Henüz öğrenci yok.{yonetebilir && " “Öğrenci Ekle” düğmesiyle ya da Veri Aktarımı sayfasından CSV ile ekleyebilirsiniz."}
+                </TableCell>
+              </TableRow>
+            )}
+            {ogrenciler?.map((o) => (
+              <TableRow key={o.id}>
+                <TableCell>{o.ogrenciNo}</TableCell>
+                <TableCell sx={{ whiteSpace: 'nowrap' }}>
+                  <Link component={RouterLink} to={`/ogrenci-karti/${o.id}`}>{o.adSoyad}</Link>
+                </TableCell>
+                <TableCell>{PROGRAM[o.programTuru]}</TableCell>
+                <TableCell>{o.anadalBolum.kod}</TableCell>
+                <TableCell>{donemAdi(o.kabulDonemi)}</TableCell>
+                <TableCell>{OGRENCI_DURUMU[o.durum]}</TableCell>
+                <TableCell>
+                  {o.kullaniciId && <Chip label="Açık" color="success" size="small" />}
+                  {o.kullaniciId && yonetebilir && <Button size="small" onClick={() => sifreSifirla(o)}>Şifre Sıfırla</Button>}
+                  {!o.kullaniciId && yonetebilir && <Button size="small" onClick={() => hesapAc(o)}>Hesap Aç</Button>}
+                  {!o.kullaniciId && !yonetebilir && <Chip label="Açılmadı" size="small" />}
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </Box>
 
       <OgrenciEkleDialog
         acik={ekleAcik}

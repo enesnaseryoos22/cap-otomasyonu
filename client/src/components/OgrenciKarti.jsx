@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import {
-  Alert, Box, Button, Chip, FormControlLabel, LinearProgress, Link, Paper, Stack, Switch, Table, TableBody, TableCell,
+  Alert, Box, Button, Chip, FormControlLabel, LinearProgress, Link, Paper, Switch, Table, TableBody, TableCell,
   TableContainer, TableHead, TableRow, Typography,
 } from '@mui/material';
-import OzetKarti from './OzetKarti.jsx';
+import OzetKarti, { OzetIzgarasi } from './OzetKarti.jsx';
 import DersPlaniTablosu from './DersPlaniTablosu.jsx';
 import ProtokolTablosu from './ProtokolTablosu.jsx';
 import AkademikDurum from './AkademikDurum.jsx';
@@ -96,13 +96,13 @@ export default function OgrenciKarti({ kart, rol, yenile, ustDugme, belgeDugmesi
         />
       </Paper>
 
-      <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ mb: 2 }}>
+      <OzetIzgarasi>
         <OzetKarti etiket="Gerekli AKTS (protokol)" deger={akts.gerekli ?? '—'} />
         <OzetKarti etiket="Tamamlanan AKTS" deger={akts.tamamlanan} />
         <OzetKarti etiket="Kalan AKTS" deger={akts.kalan ?? '—'} />
         <OzetKarti etiket="Bu dönem alınan" deger={akts.devamEden} />
         <OzetKarti etiket="Alınacak (planlı)" deger={akts.planlanan} />
-      </Stack>
+      </OzetIzgarasi>
       {akts.gerekli > 0 && (
         <Paper sx={{ p: 2, mb: 3 }}>
           <Typography variant="body2" gutterBottom>

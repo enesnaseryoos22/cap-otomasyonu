@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Link as RouterLink } from 'react-router';
-import { Alert, Button, Stack } from '@mui/material';
+import { Alert, Stack } from '@mui/material';
 import AnaDuzen from '../components/AnaDuzen.jsx';
-import OzetKarti from '../components/OzetKarti.jsx';
+import OzetKarti, { OzetIzgarasi } from '../components/OzetKarti.jsx';
 import OgrenciTablosu from '../components/OgrenciTablosu.jsx';
 import IslemKaydiTablosu from '../components/IslemKaydiTablosu.jsx';
 import OnayBekleyenler from '../components/OnayBekleyenler.jsx';
@@ -29,18 +28,13 @@ export default function YonetimPaneli({ baslik, saltOkunur = false }) {
       )}
       {hata && <Alert severity="error" sx={{ mb: 3 }}>{hata}</Alert>}
       {ozet && (
-        <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ mb: 3 }}>
+        <OzetIzgarasi>
           <OzetKarti etiket="Toplam öğrenci" deger={ozet.ogrenciSayisi.toplam} />
           <OzetKarti etiket="Çift Anadal" deger={ozet.ogrenciSayisi.cap} />
           <OzetKarti etiket="Yandal" deger={ozet.ogrenciSayisi.ydp} />
           <OzetKarti etiket="Onay bekleyen" deger={ozet.onayBekleyen} />
-        </Stack>
+        </OzetIzgarasi>
       )}
-      <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ mb: 3 }}>
-        <Button variant="outlined" component={RouterLink} to="/katalog">Ders Kataloğu ve Ders Talepleri</Button>
-        <Button variant="outlined" component={RouterLink} to="/kurallar">Yönerge Kuralları</Button>
-        {!saltOkunur && <Button variant="outlined" component={RouterLink} to="/aktarim">Veri Aktarımı (CSV)</Button>}
-      </Stack>
       <Stack spacing={3}>
         <OnayBekleyenler key={`onay-${surum}`} onaylayabilir={!saltOkunur} degisti={() => setSurum((s) => s + 1)} />
         <AcikUyarilar key={`uyari-${surum}`} koordinator={!saltOkunur} degisti={() => setSurum((s) => s + 1)} />

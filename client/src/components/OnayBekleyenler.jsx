@@ -14,10 +14,11 @@ export default function OnayBekleyenler({ onaylayabilir = false, degisti = () =>
   const [kuyruk, setKuyruk] = useState({ bekleyenler: [], denemeler: [], notlar: [], talepler: [] });
   const [belgeler, setBelgeler] = useState([]);
   const [hata, setHata] = useState('');
+  const [yuklendi, setYuklendi] = useState(false); // yüklenmeden 'kayıt yok' yazılmasın
   const [islemAc, islemPenceresi] = useIslemDialog();
 
   function yukle() {
-    api('/onay-bekleyenler').then(setKuyruk).catch((e) => setHata(e.message));
+    api('/onay-bekleyenler').then((v) => { setKuyruk(v); setYuklendi(true); }).catch((e) => setHata(e.message));
     api('/onay-bekleyen-belgeler').then((v) => setBelgeler(v.belgeler)).catch((e) => setHata(e.message));
   }
   useEffect(() => { yukle(); }, []);
@@ -46,7 +47,7 @@ export default function OnayBekleyenler({ onaylayabilir = false, degisti = () =>
       <Typography variant="subtitle1" sx={{ px: 2, pt: 1 }}>{baslik} ({satirlar.length})</Typography>
       {aciklama && <Typography variant="caption" color="text.secondary" sx={{ px: 2 }}>{aciklama}</Typography>}
       <Box sx={{ overflowX: 'auto' }}>
-        <Table size="small">
+        <Table size="small" sx={{ minWidth: 560 }}>
           <TableHead>
             <TableRow>
               {sutunlar.map((s) => <TableCell key={s}>{s}</TableCell>)}
@@ -66,7 +67,7 @@ export default function OnayBekleyenler({ onaylayabilir = false, degisti = () =>
     <TableContainer component={Paper}>
       <Typography variant="h6" sx={{ p: 2 }}>Onay Bekleyenler</Typography>
       {hata && <Alert severity="error" sx={{ mx: 2, mb: 2 }} onClose={() => setHata('')}>{hata}</Alert>}
-      {bos && <Alert severity="success" sx={{ m: 2 }}>Onay bekleyen kayıt yok.</Alert>}
+      {yuklendi && bos && <Alert severity="success" sx={{ m: 2 }}>Onay bekleyen kayıt yok.</Alert>}
 
       {bolum('Ders seçimleri', ['Tarih', 'Öğrenci', 'Ders', 'AKTS'], bekleyenler.map((b) => (
         <TableRow key={b.id}>

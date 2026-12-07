@@ -13,7 +13,25 @@ import KuralAyarlariSayfasi from './pages/KuralAyarlariSayfasi.jsx';
 import FormSayfasi from './pages/FormSayfasi.jsx';
 import AktarimSayfasi from './pages/AktarimSayfasi.jsx';
 
-const tema = createTheme({ palette: { primary: { main: '#1a3d6d' } } });
+// Kurumsal renkler: lacivert (ana renk) ve sarı (vurgu)
+const tema = createTheme({
+  palette: {
+    primary: { main: '#1a3d6d' },
+    secondary: { main: '#f2b705', contrastText: '#1a3d6d' },
+    background: { default: '#f3f5f9' },
+  },
+  shape: { borderRadius: 8 },
+  typography: {
+    h5: { fontWeight: 600, color: '#1a3d6d' },
+    h6: { fontWeight: 600 },
+    button: { textTransform: 'none', fontWeight: 600 },
+  },
+  components: {
+    MuiPaper: { defaultProps: { elevation: 0 }, styleOverrides: { root: { border: '1px solid #e1e6ef' } } },
+    MuiAppBar: { styleOverrides: { root: { border: 0, borderBottom: '3px solid #f2b705' } } },
+    MuiTableCell: { styleOverrides: { head: { fontWeight: 600, backgroundColor: '#f7f9fc' } } },
+  },
+});
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

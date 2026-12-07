@@ -12,8 +12,8 @@ export default function HataSayfasi({ kod }) {
   const { kullanici } = useOturum();
   const { baslik, aciklama } = METIN[kod];
   return (
-    <Box sx={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', bgcolor: 'grey.100', p: 2 }}>
-      <Paper sx={{ p: 4, maxWidth: 460, textAlign: 'center' }}>
+    <Box sx={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', bgcolor: 'primary.main', p: 2 }}>
+      <Paper sx={{ p: 4, maxWidth: 460, textAlign: 'center', borderTop: 4, borderTopColor: 'secondary.main' }}>
         <Typography variant="h2" color="primary" sx={{ fontWeight: 700 }}>{kod}</Typography>
         <Typography variant="h5" gutterBottom>{baslik}</Typography>
         <Typography color="text.secondary" sx={{ mb: 3 }}>{aciklama}</Typography>

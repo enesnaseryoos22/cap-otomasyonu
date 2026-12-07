@@ -33,7 +33,7 @@ export default function AcikUyarilar({ koordinator, degisti }) {
 
   return (
     <Paper>
-      <Box sx={{ display: 'flex', alignItems: 'center', p: 2, pb: 0, gap: 1 }}>
+      <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', p: 2, pb: 0, gap: 1 }}>
         <Typography variant="h6" sx={{ flexGrow: 1 }}>Açık Uyarılar{uyarilar && ` (${uyarilar.length})`}</Typography>
         {koordinator && <Button variant="outlined" onClick={kontrolEt} disabled={calisiyor}>Kuralları Şimdi Kontrol Et</Button>}
       </Box>

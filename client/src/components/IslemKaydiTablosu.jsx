@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Alert, Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography } from '@mui/material';
+import { Alert, Box, Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography } from '@mui/material';
 import { api } from '../api.js';
 import { ONAY_DURUMU, PROGRAM } from '../etiketler.js';
 
@@ -33,7 +33,7 @@ function degisiklik(eski, yeni) {
 }
 
 export default function IslemKaydiTablosu() {
-  const [kayitlar, setKayitlar] = useState([]);
+  const [kayitlar, setKayitlar] = useState(null); // null: yükleniyor
   const [hata, setHata] = useState('');
 
   useEffect(() => {
@@ -48,32 +48,37 @@ export default function IslemKaydiTablosu() {
       <Typography variant="body2" color="text.secondary" sx={{ px: 2, pb: 1 }}>
         Kayıtlar değiştirilemez ve silinemez.
       </Typography>
-      <Table size="small">
-        <TableHead>
-          <TableRow>
-            <TableCell>Zaman</TableCell>
-            <TableCell>Kullanıcı</TableCell>
-            <TableCell>İşlem</TableCell>
-            <TableCell>Değişiklik (eski → yeni)</TableCell>
-            <TableCell>IP</TableCell>
-          </TableRow>
-        </TableHead>
-        <TableBody>
-          {kayitlar.map((k) => (
-            <TableRow key={k.id}>
-              <TableCell sx={{ whiteSpace: 'nowrap' }}>{new Date(k.zaman).toLocaleString('tr-TR')}</TableCell>
-              <TableCell>{k.kullanici?.eposta ?? k.yeniDeger?.eposta ?? '—'}</TableCell>
-              <TableCell>{ISLEM[k.eylem] ?? k.eylem}</TableCell>
-              <TableCell>
-                {degisiklik(k.eskiDeger, k.yeniDeger).map((s) => (
-                  <Typography key={s} variant="body2">{s}</Typography>
-                ))}
-              </TableCell>
-              <TableCell>{k.ipAdresi ?? '—'}</TableCell>
+      <Box sx={{ overflow: 'auto', maxHeight: 560 }}>
+        <Table size="small" stickyHeader sx={{ minWidth: 760 }}>
+          <TableHead>
+            <TableRow>
+              <TableCell>Zaman</TableCell>
+              <TableCell>Kullanıcı</TableCell>
+              <TableCell>İşlem</TableCell>
+              <TableCell>Değişiklik (eski → yeni)</TableCell>
+              <TableCell>IP</TableCell>
             </TableRow>
-          ))}
-        </TableBody>
-      </Table>
+          </TableHead>
+          <TableBody>
+            {kayitlar?.length === 0 && (
+              <TableRow><TableCell colSpan={5} sx={{ py: 4, textAlign: 'center', color: 'text.secondary' }}>Henüz işlem kaydı yok.</TableCell></TableRow>
+            )}
+            {kayitlar?.map((k) => (
+              <TableRow key={k.id}>
+                <TableCell sx={{ whiteSpace: 'nowrap' }}>{new Date(k.zaman).toLocaleString('tr-TR')}</TableCell>
+                <TableCell>{k.kullanici?.eposta ?? k.yeniDeger?.eposta ?? '—'}</TableCell>
+                <TableCell>{ISLEM[k.eylem] ?? k.eylem}</TableCell>
+                <TableCell>
+                  {degisiklik(k.eskiDeger, k.yeniDeger).map((s) => (
+                    <Typography key={s} variant="body2">{s}</Typography>
+                  ))}
+                </TableCell>
+                <TableCell>{k.ipAdresi ?? '—'}</TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </Box>
     </TableContainer>
   );
 }

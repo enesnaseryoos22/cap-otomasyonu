@@ -28,7 +28,7 @@ export default function UyariListesi({ uyarilar, koordinator, islemAc, yenile, o
         const acik = u.durum === 'ACIK';
         return (
           <Box key={u.id} sx={{ border: 1, borderColor: 'divider', borderRadius: 1, p: 1.5, opacity: acik ? 1 : 0.65 }}>
-            <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1} sx={{ alignItems: { sm: 'center' }, mb: 0.5 }}>
+            <Stack direction="row" spacing={1} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap', mb: 0.5 }}>
               <Chip size="small" label={`${u.kuralKodu} · ${KURAL_ADI[u.kuralKodu] ?? ''}`} variant="outlined" />
               <Chip size="small" label={seviye.etiket} color={seviye.renk} />
               {!acik && <Chip size="small" label="Kapatıldı" />}
