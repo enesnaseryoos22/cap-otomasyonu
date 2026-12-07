@@ -14,9 +14,10 @@ import { api } from '../api.js';
 export default function YonetimPaneli({ baslik, saltOkunur = false }) {
   const [ozet, setOzet] = useState(null);
   const [surum, setSurum] = useState(0); // bir kayıt değişince özet ve işlem kaydı yenilenir
+  const [hata, setHata] = useState('');
 
   useEffect(() => {
-    api('/panel').then(setOzet).catch(() => {});
+    api('/panel').then((v) => { setOzet(v); setHata(''); }).catch((e) => setHata(`Özet yüklenemedi: ${e.message}`));
   }, [surum]);
 
   return (
@@ -26,6 +27,7 @@ export default function YonetimPaneli({ baslik, saltOkunur = false }) {
           Bu hesap yalnız görüntüleme yetkisine sahiptir; kayıtlarda değişiklik yapılamaz.
         </Alert>
       )}
+      {hata && <Alert severity="error" sx={{ mb: 3 }}>{hata}</Alert>}
       {ozet && (
         <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ mb: 3 }}>
           <OzetKarti etiket="Toplam öğrenci" deger={ozet.ogrenciSayisi.toplam} />

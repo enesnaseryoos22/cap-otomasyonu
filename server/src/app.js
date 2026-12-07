@@ -57,6 +57,10 @@ app.get('/{*sayfa}', (req, res) => res.sendFile(path.join(arayuzKlasoru, 'index.
 
 // Beklenmeyen hata: ayrıntı kullanıcıya gösterilmez, sunucu günlüğüne yazılır.
 app.use((err, req, res, next) => {
+  // İstemci hataları: bozuk JSON, çok büyük gövde, adreste geçersiz kimlik (UUID değil)
+  if (err.type === 'entity.parse.failed') return res.status(400).json({ hata: 'İstek gövdesi okunamadı.' });
+  if (err.type === 'entity.too.large') return res.status(413).json({ hata: 'İstek çok büyük.' });
+  if (err.code === 'P2023') return res.status(404).json({ hata: 'Bulunamadı.' });
   console.error(err);
   res.status(500).json({ hata: 'Beklenmeyen bir hata oluştu.' });
 });

@@ -191,6 +191,8 @@ model Kullanici {
   hataliGirisSayisi Int       @default(0) @map("hatali_giris_sayisi")
   kilitliBitis      DateTime? @map("kilitli_bitis") @db.Timestamptz(6)
   sonGiris          DateTime? @map("son_giris") @db.Timestamptz(6)
+  sifreDegistirmeli Boolean   @default(false) @map("sifre_degistirmeli") // geçici şifreyle açılan hesap
+  sifreDegisme      DateTime? @map("sifre_degisme") @db.Timestamptz(6) // bundan önceki oturumlar geçersiz
   olusturma         DateTime  @default(now()) @db.Timestamptz(6)
   guncelleme        DateTime  @updatedAt @db.Timestamptz(6)
 

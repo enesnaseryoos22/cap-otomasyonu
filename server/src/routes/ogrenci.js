@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
 import { Router } from 'express';
+import { z } from 'zod';
 import argon2 from 'argon2';
 import { prisma } from '../lib/prisma.js';
 import { islemKaydet } from '../lib/islemKaydi.js';
@@ -62,7 +63,7 @@ router.post('/ogrenciler/:id/hesap', rolGerekli('KOORDINATOR'), async (req, res,
     const geciciSifre = geciciSifreUret();
     const sifreHash = await argon2.hash(geciciSifre);
     await prisma.$transaction(async (tx) => {
-      const kullanici = await tx.kullanici.create({ data: { eposta: ogrenci.eposta, rol: 'OGRENCI', sifreHash } });
+      const kullanici = await tx.kullanici.create({ data: { eposta: ogrenci.eposta, rol: 'OGRENCI', sifreHash, sifreDegistirmeli: true } });
       await tx.ogrenci.update({ where: { id: ogrenci.id }, data: { kullaniciId: kullanici.id } });
       await islemKaydet({
         kullaniciId: req.kullanici.id, eylem: 'HESAP_ACILDI', varlik: 'Ogrenci', varlikId: ogrenci.id,
@@ -72,6 +73,31 @@ router.post('/ogrenciler/:id/hesap', rolGerekli('KOORDINATOR'), async (req, res,
     res.status(201).json({ eposta: ogrenci.eposta, geciciSifre });
   } catch (e) {
     if (e.code === 'P2002') return res.status(409).json({ hata: 'Bu e-posta ile açılmış bir hesap zaten var.' });
+    next(e);
+  }
+});
+
+// Şifresini unutan öğrenciye koordinatör yeni geçici şifre verir (e-posta gönderimi yok).
+// Eski şifre ve açık oturumlar geçersiz olur, hesap kilidi kalkar; öğrenci ilk girişte şifresini değiştirir.
+router.post('/ogrenciler/:id/sifre-sifirla', rolGerekli('KOORDINATOR'), async (req, res, next) => {
+  try {
+    const ogrenci = z.string().uuid().safeParse(req.params.id).success
+      && await prisma.ogrenci.findUnique({ where: { id: req.params.id } });
+    if (!ogrenci) return res.status(404).json({ hata: 'Öğrenci bulunamadı.' });
+    if (!ogrenci.kullaniciId) return res.status(409).json({ hata: 'Bu öğrencinin hesabı henüz açılmadı.' });
+    const geciciSifre = geciciSifreUret();
+    await prisma.$transaction(async (tx) => {
+      await tx.kullanici.update({
+        where: { id: ogrenci.kullaniciId },
+        data: {
+          sifreHash: await argon2.hash(geciciSifre), sifreDegistirmeli: true, sifreDegisme: new Date(Math.floor(Date.now() / 1000) * 1000),
+          hataliGirisSayisi: 0, kilitliBitis: null,
+        },
+      });
+      await islemKaydet({ kullaniciId: req.kullanici.id, eylem: 'SIFRE_SIFIRLANDI', varlik: 'Ogrenci', varlikId: ogrenci.id, yeniDeger: { eposta: ogrenci.eposta }, ipAdresi: req.ip }, tx);
+    });
+    res.json({ eposta: ogrenci.eposta, geciciSifre });
+  } catch (e) {
     next(e);
   }
 });

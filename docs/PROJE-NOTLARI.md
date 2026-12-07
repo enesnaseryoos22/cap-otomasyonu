@@ -61,7 +61,7 @@ Bir özellik bitince kutusu işaretlenir. Demo kapsamındakiler **[30 Ekim]** il
 - [x] Uyarılar koordinatöre ve öğrenciye gider. Yalnız onaylı kayıtlar hesaplanır; uyarı karar değildir
 - [x] Anadal GANO'yu yalnız koordinatör girer ve kaynağını yazar
 - [x] Geçmiş dönem verisi onay kilidine takılmadan girilir (kartta "Geçmiş Ders Aktar" veya CSV; kayıtlar onaylı başlar, kaynağı işaretlenir)
-- [ ] Yalnız sentetik veri kullanılır; sızma testleri yapılır ve tasarım açıklamasında kısaca raporlanır
+- [x] Yalnız sentetik veri kullanılır; sızma testleri yapılır ve tasarım açıklamasında kısaca raporlanır (rapor: docs/GUVENLIK-TESTLERI.md, otomatik testler: server/tests/guvenlik.test.js)
 
 ## 3. Kural parametreleri (önerilen ayar adları ve varsayılanlar)
 | Ayar | Varsayılan | Dayanak |
@@ -110,7 +110,7 @@ Her ayar değişikliği yeni bir sürüm satırı olarak eklenir (geçerlilik ba
   - Kısmi tekil indeksler: aynı ders etkin planda bir kez; dönem başına tek GANO ve tek izin; tür başına tek geçerli karar.
   - Testler: `server/tests/veritabani.test.js` (her deneme geri alınan bir transaction içinde).
 - **Oturum (planlanan; ilk sürümü commit `db5da49`'da):** 2 saatlik JWT, httpOnly + SameSite=Strict çerezde. 5 hatalı denemede hesap 15 dk kilitlenir; IP başına 15 dk'da 20 giriş denemesi. CSRF: double-submit jeton (`csrf` çerezi + `X-CSRF-Token` başlığı).
-- **Bilinen bağımlılık uyarısı:** `npm audit`, Prisma 6'nın yapılandırma paketindeki `deepmerge-ts` için yüksek seviye uyarı verir. Yalnız bizim yazdığımız yapılandırmayı işler, dışarıdan girdi almaz. Prisma 7'ye geçişte giderilecek; güvenlik raporuna eklenecek.
+- **Bilinen bağımlılık uyarısı:** `npm audit`, Prisma 6'nın yapılandırma paketindeki `deepmerge-ts` için yüksek seviye uyarı verir. Yalnız bizim yazdığımız yapılandırmayı işler, dışarıdan girdi almaz. Prisma 7'ye geçişte giderilecek; güvenlik raporunda kabul edilen risk olarak yazıldı.
 - **Windows kurulum notu:** Sistem dili Türkçe olunca PostgreSQL kurulum programının `initdb` adımı başarısız olur. Çözüm: sunucuyu `initdb --locale=C --encoding=UTF8` ile elle başlatıp `pg_ctl register` ile servis olarak kaydetmek; Türkçe dil desteği veritabanı düzeyinde ICU `tr-TR` ile verilir.
 
 ## 5. Örnek veri: EEM → BM protokolü (135 AKTS)

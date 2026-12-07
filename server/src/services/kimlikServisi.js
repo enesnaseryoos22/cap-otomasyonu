@@ -33,10 +33,7 @@ export async function girisYap(eposta, sifre, ipAdresi) {
   });
   await islemKaydet({ kullaniciId: kullanici.id, eylem: 'GIRIS_BASARILI', varlik: 'Kullanici', varlikId: kullanici.id, ipAdresi });
 
-  const token = jwt.sign({ sub: kullanici.id, rol: kullanici.rol }, ayarlar.jwtSecret, {
-    expiresIn: `${ayarlar.oturumSuresiSaat}h`,
-  });
-  return { token, kullanici: await kullaniciBilgisi(kullanici.id) };
+  return { token: tokenUret(kullanici), kullanici: await kullaniciBilgisi(kullanici.id) };
 }
 
 async function hataliGirisIsle(kullanici, ipAdresi) {
@@ -65,11 +62,17 @@ export function kullaniciBilgisi(id) {
       id: true,
       eposta: true,
       rol: true,
+      sifreDegistirmeli: true,
       ogrenci: { select: { id: true, ogrenciNo: true, adSoyad: true, programTuru: true } },
     },
   });
 }
 
+export function tokenUret(kullanici) {
+  return jwt.sign({ sub: kullanici.id, rol: kullanici.rol }, ayarlar.jwtSecret, { expiresIn: `${ayarlar.oturumSuresiSaat}h` });
+}
+
+// Yalnız HS256 kabul edilir ("alg: none" veya başka algoritmayla imzalanmış token reddedilir)
 export function tokenCoz(token) {
-  return jwt.verify(token, ayarlar.jwtSecret);
+  return jwt.verify(token, ayarlar.jwtSecret, { algorithms: ['HS256'] });
 }

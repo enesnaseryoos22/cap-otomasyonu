@@ -18,6 +18,7 @@ export default function BildirimZili({ rol }) {
     return () => clearInterval(zamanlayici);
   }, []);
 
+  // Okundu işareti yazılamazsa bildirim okunmamış görünmeye devam eder; kullanıcıya ayrıca hata gösterilmez
   async function ac(b) {
     setCapa(null);
     if (!b.okunma) await api('/bildirimler/okundu', { method: 'POST', govde: { id: b.id } }).catch(() => {});

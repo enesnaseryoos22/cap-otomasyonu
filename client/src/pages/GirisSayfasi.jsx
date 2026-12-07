@@ -11,7 +11,7 @@ export default function GirisSayfasi() {
   const [hata, setHata] = useState('');
   const [gonderiliyor, setGonderiliyor] = useState(false);
 
-  if (kullanici) return <Navigate to={ROL_SAYFASI[kullanici.rol]} replace />;
+  if (kullanici) return <Navigate to={kullanici.sifreDegistirmeli ? '/sifre-degistir' : ROL_SAYFASI[kullanici.rol]} replace />;
 
   async function gonder(e) {
     e.preventDefault();
@@ -19,7 +19,7 @@ export default function GirisSayfasi() {
     setGonderiliyor(true);
     try {
       const k = await girisYap(eposta, sifre);
-      navigate(ROL_SAYFASI[k.rol], { replace: true });
+      navigate(k.sifreDegistirmeli ? '/sifre-degistir' : ROL_SAYFASI[k.rol], { replace: true });
     } catch (err) {
       setHata(err.message);
     } finally {

@@ -4,12 +4,18 @@ import { app } from '../src/app.js';
 import { prisma } from '../src/lib/prisma.js';
 
 const SIFRE = process.env.DEMO_SIFRE || 'Demo.2026!';
+const YENI_SIFRE = 'Yeni.Sifre-2026x';
 
 async function girisYapan(eposta, sifre = SIFRE) {
   const ajan = request.agent(app);
   const yanit = await ajan.post('/api/kimlik/giris').send({ eposta, sifre });
   expect(yanit.status).toBe(200);
   const csrf = yanit.headers['set-cookie'].find((c) => c.startsWith('csrf=')).split(';')[0].slice(5);
+  // Geçici şifreyle açılan hesap önce şifresini değiştirir
+  if (yanit.body.kullanici.sifreDegistirmeli) {
+    const degistir = await ajan.post('/api/kimlik/sifre').set('X-CSRF-Token', csrf).send({ mevcutSifre: sifre, yeniSifre: YENI_SIFRE });
+    expect(degistir.status).toBe(200);
+  }
   return { ajan, csrf };
 }
 

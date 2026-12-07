@@ -29,6 +29,16 @@ export default function OgrenciTablosu({ yonetebilir = false, degisti = () => {}
     }
   }
 
+  // Şifresini unutan öğrenciye yeni geçici şifre (açık oturumları kapanır)
+  async function sifreSifirla(o) {
+    if (!window.confirm(`${o.adSoyad} için yeni geçici şifre oluşturulsun mu? Mevcut şifresi geçersiz olur.`)) return;
+    try {
+      setHesap({ ...(await api(`/ogrenciler/${o.id}/sifre-sifirla`, { method: 'POST' })), sifirlama: true });
+    } catch (e) {
+      setHata(e.message);
+    }
+  }
+
   return (
     <TableContainer component={Paper}>
       <Box sx={{ display: 'flex', alignItems: 'center', p: 2 }}>
@@ -61,6 +71,7 @@ export default function OgrenciTablosu({ yonetebilir = false, degisti = () => {}
               <TableCell>{OGRENCI_DURUMU[o.durum]}</TableCell>
               <TableCell>
                 {o.kullaniciId && <Chip label="Açık" color="success" size="small" />}
+                {o.kullaniciId && yonetebilir && <Button size="small" onClick={() => sifreSifirla(o)}>Şifre Sıfırla</Button>}
                 {!o.kullaniciId && yonetebilir && <Button size="small" onClick={() => hesapAc(o)}>Hesap Aç</Button>}
                 {!o.kullaniciId && !yonetebilir && <Chip label="Açılmadı" size="small" />}
               </TableCell>
@@ -76,12 +87,12 @@ export default function OgrenciTablosu({ yonetebilir = false, degisti = () => {}
       />
 
       <Dialog open={!!hesap} onClose={() => setHesap(null)}>
-        <DialogTitle>Hesap açıldı</DialogTitle>
+        <DialogTitle>{hesap?.sifirlama ? 'Şifre sıfırlandı' : 'Hesap açıldı'}</DialogTitle>
         <DialogContent>
           <Typography gutterBottom>E-posta: <b>{hesap?.eposta}</b></Typography>
           <Typography gutterBottom>Geçici şifre: <b style={{ fontFamily: 'monospace', fontSize: 18 }}>{hesap?.geciciSifre}</b></Typography>
           <Alert severity="warning" sx={{ mt: 2 }}>
-            Bu şifre yalnız şimdi gösterilir. Öğrenciye iletin.
+            Bu şifre yalnız şimdi gösterilir. Öğrenciye iletin. Öğrenci ilk girişte kendi şifresini belirlemek zorundadır.
           </Alert>
         </DialogContent>
         <DialogActions>

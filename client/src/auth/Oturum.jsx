@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useState } from 'react';
 import { Navigate } from 'react-router';
 import { Box, CircularProgress } from '@mui/material';
 import { api } from '../api.js';
+import HataSayfasi from '../pages/HataSayfasi.jsx';
 
 const OturumContext = createContext(null);
 
@@ -24,12 +25,16 @@ export function OturumSaglayici({ children }) {
   }
 
   async function cikisYap() {
+    // Sunucuya ulaşılamasa da tarayıcıdaki oturum kapatılır
     await api('/kimlik/cikis', { method: 'POST' }).catch(() => {});
     setKullanici(null);
   }
 
+  // Şifre değişince sunucunun döndürdüğü güncel kullanıcı bilgisi
+  const oturumuGuncelle = (k) => setKullanici(k);
+
   return (
-    <OturumContext.Provider value={{ kullanici, yukleniyor, girisYap, cikisYap }}>
+    <OturumContext.Provider value={{ kullanici, yukleniyor, girisYap, cikisYap, oturumuGuncelle }}>
       {children}
     </OturumContext.Provider>
   );
@@ -43,19 +48,29 @@ export const ROL_SAYFASI = {
   BOLUM_BASKANI: '/bolum-baskani',
 };
 
-// Sayfayı yalnız izin verilen role (veya rollere) gösterir; diğerlerini kendi sayfasına yönlendirir.
+const Yukleniyor = () => (
+  <Box sx={{ display: 'flex', justifyContent: 'center', mt: 10 }}>
+    <CircularProgress />
+  </Box>
+);
+
+// Sayfayı yalnız izin verilen role (veya rollere) gösterir; diğer rollere "Erişim yok" sayfası gösterilir.
+// Geçici şifreyle giren kullanıcı önce şifre değiştirme sayfasına gönderilir.
 // (Asıl yetki kontrolü sunucudadır; bu yalnız kullanıcıyı doğru sayfaya götürür.)
+// rol verilmezse giriş yapmış her kullanıcıya açıktır.
 export function RolKorumasi({ rol, children }) {
-  const roller = [].concat(rol);
   const { kullanici, yukleniyor } = useOturum();
-  if (yukleniyor) {
-    return (
-      <Box sx={{ display: 'flex', justifyContent: 'center', mt: 10 }}>
-        <CircularProgress />
-      </Box>
-    );
-  }
+  if (yukleniyor) return <Yukleniyor />;
   if (!kullanici) return <Navigate to="/giris" replace />;
-  if (!roller.includes(kullanici.rol)) return <Navigate to={ROL_SAYFASI[kullanici.rol]} replace />;
+  if (kullanici.sifreDegistirmeli) return <Navigate to="/sifre-degistir" replace />;
+  if (rol && ![].concat(rol).includes(kullanici.rol)) return <HataSayfasi kod={403} />;
   return children;
+}
+
+// Giriş yapmamış kullanıcı giriş sayfasına, giriş yapmış kullanıcı 404 sayfasına gider
+export function BilinmeyenSayfa() {
+  const { kullanici, yukleniyor } = useOturum();
+  if (yukleniyor) return <Yukleniyor />;
+  if (!kullanici) return <Navigate to="/giris" replace />;
+  return <HataSayfasi kod={404} />;
 }

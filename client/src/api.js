@@ -16,6 +16,10 @@ export async function api(yol, { method = 'GET', govde } = {}) {
   });
   const veri = await yanit.json().catch(() => ({}));
   if (!yanit.ok) {
+    // Oturum kapandıysa (süre doldu, şifre değişti, hesap pasif) giriş sayfasına;
+    // geçici şifre değiştirilmediyse şifre sayfasına gidilir
+    if (yanit.status === 401 && !yol.startsWith('/kimlik/')) window.location.assign('/giris');
+    if (veri.kod === 'SIFRE_DEGISTIRMELI') window.location.assign('/sifre-degistir');
     const hata = new Error(veri.hata || 'Sunucuya ulaşılamadı.');
     hata.durum = yanit.status;
     throw hata;

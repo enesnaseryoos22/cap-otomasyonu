@@ -2,7 +2,8 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
 import { CssBaseline, ThemeProvider, createTheme } from '@mui/material';
-import { OturumSaglayici, RolKorumasi } from './auth/Oturum.jsx';
+import { BilinmeyenSayfa, OturumSaglayici, RolKorumasi } from './auth/Oturum.jsx';
+import SifreDegistirSayfasi from './pages/SifreDegistirSayfasi.jsx';
 import GirisSayfasi from './pages/GirisSayfasi.jsx';
 import YonetimPaneli from './pages/YonetimPaneli.jsx';
 import OgrenciPaneli from './pages/OgrenciPaneli.jsx';
@@ -46,7 +47,9 @@ createRoot(document.getElementById('root')).render(
             <Route path="/formlar/:form" element={
               <RolKorumasi rol={['KOORDINATOR', 'BOLUM_BASKANI', 'OGRENCI']}><FormSayfasi /></RolKorumasi>
             } />
-            <Route path="*" element={<Navigate to="/giris" replace />} />
+            <Route path="/sifre-degistir" element={<SifreDegistirSayfasi />} />
+            <Route path="/" element={<Navigate to="/giris" replace />} />
+            <Route path="*" element={<BilinmeyenSayfa />} />
           </Routes>
         </OturumSaglayici>
       </BrowserRouter>
