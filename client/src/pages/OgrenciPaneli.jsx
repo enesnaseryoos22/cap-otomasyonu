@@ -1,17 +1,18 @@
 import { useEffect, useState } from 'react';
-import { Alert, Button, LinearProgress } from '@mui/material';
+import { Alert, Button, LinearProgress, Stack } from '@mui/material';
 import AnaDuzen from '../components/AnaDuzen.jsx';
 import OgrenciKarti from '../components/OgrenciKarti.jsx';
 import KatalogDialog from '../components/KatalogDialog.jsx';
 import BelgeYukleDialog from '../components/BelgeYukleDialog.jsx';
+import NotGirisDialog from '../components/NotGirisDialog.jsx';
+import DersTalepleri from '../components/DersTalepleri.jsx';
 import { api } from '../api.js';
 
-// Öğrenci yalnız kendi kartını görür, katalogdan ders seçer ve belge yükler.
+// Öğrenci yalnız kendi kartını görür: katalogdan ders seçer, dönem derslerini ve notlarını girer, belge yükler.
 export default function OgrenciPaneli() {
   const [kart, setKart] = useState(null);
   const [hata, setHata] = useState('');
-  const [katalogAcik, setKatalogAcik] = useState(false);
-  const [belgeAcik, setBelgeAcik] = useState(false);
+  const [pencere, setPencere] = useState(null); // 'katalog' | 'belge' | 'not'
 
   const yukle = () => api('/kartim').then((v) => setKart(v.kart)).catch((e) => setHata(e.message));
   useEffect(() => { yukle(); }, []);
@@ -19,19 +20,40 @@ export default function OgrenciPaneli() {
   if (hata) return <AnaDuzen baslik="Öğrenci Paneli"><Alert severity="error">{hata}</Alert></AnaDuzen>;
   if (!kart) return <AnaDuzen baslik="Öğrenci Paneli"><LinearProgress /></AnaDuzen>;
 
-  // Reddedilen dersler yeniden seçilebilir; diğerleri katalogda "Planda" görünür.
-  const plandakiKodlar = new Set(kart.planDersleri.filter((p) => p.onayDurumu !== 'REDDEDILDI').map((p) => p.ders.kod));
+  // Etkin plan dersleri katalogda "Planda" görünür; reddedilen, iptal edilen ve çıkarılan dersler yeniden seçilebilir.
+  const plandakiKodlar = new Set(kart.planDersleri
+    .filter((p) => ['ONAY_BEKLIYOR', 'ONAYLANDI'].includes(p.onayDurumu) && p.durum !== 'CIKARILDI')
+    .map((p) => p.ders.kod));
+  const kapat = () => setPencere(null);
+
+  async function dersSec(d) {
+    await api('/plan', { method: 'POST', govde: { dersId: d.id } });
+    yukle();
+    return `${d.kod} ${d.ad} onaya gönderildi.`;
+  }
 
   return (
     <AnaDuzen baslik="Öğrenci Paneli">
       <OgrenciKarti
         kart={kart}
+        rol="OGRENCI"
         yenile={yukle}
-        ustDugme={<Button variant="contained" onClick={() => setKatalogAcik(true)}>Katalogdan Ders Seç</Button>}
-        belgeDugmesi={<Button variant="contained" onClick={() => setBelgeAcik(true)}>Belge Yükle</Button>}
+        ustDugme={(
+          <Stack direction="row" spacing={1}>
+            <Button variant="contained" onClick={() => setPencere('katalog')}>Katalogdan Ders Seç</Button>
+            <Button variant="outlined" onClick={() => setPencere('not')}>Dönem Sonu Not Girişi</Button>
+          </Stack>
+        )}
+        belgeDugmesi={<Button variant="contained" onClick={() => setPencere('belge')}>Belge Yükle</Button>}
       />
-      <KatalogDialog acik={katalogAcik} kapat={() => setKatalogAcik(false)} eklendi={yukle} plandakiKodlar={plandakiKodlar} />
-      <BelgeYukleDialog acik={belgeAcik} kapat={() => setBelgeAcik(false)} yuklendi={() => { setBelgeAcik(false); yukle(); }} />
+      <DersTalepleri rol="OGRENCI" />
+
+      <KatalogDialog
+        acik={pencere === 'katalog'} kapat={kapat} sec={dersSec} plandakiKodlar={plandakiKodlar} protokolFiltresi
+        bilgi='Seçtiğiniz ders koordinatör onaylayana kadar "Onay bekliyor" durumunda kalır. Katalogda olmayan bir ders için "Katalog Dışı Ders Talepleri" bölümünden talep gönderin.'
+      />
+      <BelgeYukleDialog acik={pencere === 'belge'} kapat={kapat} yuklendi={() => { kapat(); yukle(); }} />
+      <NotGirisDialog acik={pencere === 'not'} kapat={kapat} kart={kart} yenile={yukle} />
     </AnaDuzen>
   );
 }

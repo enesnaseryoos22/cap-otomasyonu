@@ -1,0 +1,22 @@
+Bilgisayar Mühendisliği Uygulamaları dersi kapsamında hazırladığınız ÇAP/YDP Öğrenci Takip Otomasyonu projelerinin final sunumu  14–18 Aralık 2026 haftasında komisyon önünde yapılacaktır.
+Projenizin 14 Aralık 2026 Pazartesi gününe kadar eksiksiz ve çalışır hale getirilmiş olması gerekir.
+Komisyonun günü ve saati ile her grubun sunum sırası daha sonra e-posta ile bildirilecektir.
+
+ARA SINAVDA GÖRDÜĞÜM GENEL EKSİKLER
+Lütfen kendi projenizi aşağıdaki başlıklara göre gözden geçirin.
+1. Çerçeveye uyum - Başvuru değerlendirme ve öğrenci seçimi sistemde yapılmaz; sistem, kabul edilmiş öğrencileri takip eder. Bölüm başkanı yalnızca izler ve hiçbir veriyi değiştiremez. Öğrenci yalnızca kendi bilgilerini görür ve yönetir.
+2. Yönerge kuralları -    Sayısal kurallar yazılıma gömülmemeli. Koordinatör bunları ayarlardan girip güncelleyebilmeli; her sürüm yönerge maddesiyle birlikte saklanmalı, geçmişte yapılan kontroller yeni değerle yeniden yazılmamalı. Değerler yönergeyle ve protokolün en güncel sürümüyle birebir uyuşmalı. Bir çelişki görürseniz bana bildirin.
+3. Ders takibi ve protokol -  Protokol ders listesi, seçmeli yuvalar ve dipnot muafiyetleri; her denemenin ayrı görünmesi; tamamlanan ve kalan ders/AKTS özeti; koordinatörün gerekçeli ders ekleme/çıkarması ve ders kataloğunu düzenlemesi.
+4. Onay mantığı ve kayıtlar -   Onay bekliyor → onaylandı ve kilitli; gerekçeli ret, düzeltme ve iptal; hiçbir kayıt silinmemeli. İşlem kaydı kim, ne zaman, neyi, eski ve yeni değeriyle tutulmalı, değiştirilemez olmalı ve bölüm başkanı görebilmeli. Mevcut öğrenciler için geriye dönük giriş ve toplu (CSV) aktarım düşünülmeli.
+5. Belge ve mesajlaşma -    Belge sürümü ve arşivi; ek belge isteği; dönem sonu transkript zorunluluğu; dosya türü, boyut ve zararlı içerik denetimi; belgelere yalnızca yetkili kişilerin erişmesi; kalıcı mesajlaşma, mesaja ek ve yeni mesaj bildirimi.
+6. Kararlar ve uyarılar - Mezuniyet, sertifika ve kayıt silme kararları ile form çıktıları (FORM01 vb.). Sistem uyarır, kararı koordinatör verir.
+7. Güvenlik - yetki ve oturum denetiminin sunucu tarafında yapılması. Sayfa adresini bilen herkes erişememeli; yetkisiz istek hata ekranı değil, düzgün bir "erişim yok" yanıtı almalı. Ayrıca durum değiştiren işlemlerde CSRF koruması, hesap kilidi veya oran sınırı, güçlü ve ortak olmayan şifreler, yüklenen dosya kontrolü, hassas bilgi ve ayrıntılı hata iletilerinin dışarı sızmaması. Yaptığınız sızma testlerini (yalnızca kendi test ortamınızda) ve aldığınız önlemleri tasarım açıklamanızda kısaca belirtin.
+8. Tasarım ve arayüz -    Selçuk Üniversitesi'ne yakışır, kurumsal kimliğe uygun (lacivert-sarı), tutarlı ve sade bir arayüz. Türkçe karakter eksikleri, ham hata iletileri, İngilizce veya teknik kodlar, çözülmemiş çeviri anahtarları, yer tutucu ve geliştirme notu metinleri temizlenmeli; boş durumlar ve mobil görünüm gözden geçirilmeli.
+9. Dokümantasyon ve teslim -    README güncel olmalı. Tasarım açıklamasında mimari, veri modeli, yapılan testler ve alınan önlemler yer almalı. Kurulum adımları yazılmalı. Teslim e-postasındaki test hesapları çalışmalı ve e-postada doldurulmamış şablon alan kalmamalı. Kaynak kod eksiksiz erişilebilir olmalı. Canlı uygulama sunum günü açık ve çalışır olmalı  ve son anda yapılan değişikliklerle bozulmamalı.
+SUNUM İÇİN ÖNERİM
+- Üç rolün (koordinatör, öğrenci, bölüm başkanı) uçtan uca kısa bir akışını gösterin.
+- Bir yönerge kuralı değişikliğinin sürümlenmesini ve uyarı üretimini gösterin.
+- Güvenlik önlemlerinizi ve testlerinizi anlatın.
+- Komisyonun kod ve tasarım sorularını yanıtlamaya hazırlanın. Yapay zekâ araçlarını kullanmakta serbestsiniz; ancak yazdığınız kodu ve tasarım kararlarını açıklayabilmeniz beklenir.
+Sorularınız için bana e-posta ile ya da hafta içi Pazartesi ve Perşembe günleri ulaşabilirsiniz. Hepinize başarılar dilerim.
+Saygılarımla,

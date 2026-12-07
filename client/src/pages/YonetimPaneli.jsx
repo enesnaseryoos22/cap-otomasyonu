@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Alert, Stack } from '@mui/material';
+import { Link as RouterLink } from 'react-router';
+import { Alert, Button, Stack } from '@mui/material';
 import AnaDuzen from '../components/AnaDuzen.jsx';
 import OzetKarti from '../components/OzetKarti.jsx';
 import OgrenciTablosu from '../components/OgrenciTablosu.jsx';
@@ -31,6 +32,9 @@ export default function YonetimPaneli({ baslik, saltOkunur = false }) {
           <OzetKarti etiket="Onay bekleyen" deger={ozet.onayBekleyen} />
         </Stack>
       )}
+      <Stack direction="row" spacing={2} sx={{ mb: 3 }}>
+        <Button variant="outlined" component={RouterLink} to="/katalog">Ders Kataloğu ve Ders Talepleri</Button>
+      </Stack>
       <Stack spacing={3}>
         <OnayBekleyenler key={`onay-${surum}`} onaylayabilir={!saltOkunur} degisti={() => setSurum((s) => s + 1)} />
         <OgrenciTablosu yonetebilir={!saltOkunur} degisti={() => setSurum((s) => s + 1)} />

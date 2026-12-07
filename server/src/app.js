@@ -8,6 +8,8 @@ import panelRotalari from './routes/panel.js';
 import ogrenciRotalari from './routes/ogrenci.js';
 import planRotalari from './routes/plan.js';
 import belgeRotalari from './routes/belge.js';
+import katalogRotalari from './routes/katalog.js';
+import donemRotalari from './routes/donem.js';
 import { csrfKontrol } from './middleware/kimlik.js';
 import { ayarlar } from './ayarlar.js';
 
@@ -35,6 +37,8 @@ app.use('/api', panelRotalari);
 app.use('/api', ogrenciRotalari);
 app.use('/api', planRotalari);
 app.use('/api', belgeRotalari);
+app.use('/api', katalogRotalari);
+app.use('/api', donemRotalari);
 
 app.use('/api', (req, res) => res.status(404).json({ hata: 'Bulunamadı.' }));
 

@@ -14,23 +14,10 @@ function csvOku(dosya) {
   return satirlar.map((s) => Object.fromEntries(s.split(';').map((d, i) => [alanlar[i], d.trim()])));
 }
 
-async function main() {
-  if (await prisma.bolum.count()) {
-    console.log('Örnek veri zaten yüklü, atlandı.');
-    return;
-  }
-
-  // --- Kullanıcılar (3 rol) ---
-  const sifreHash = await argon2.hash(process.env.DEMO_SIFRE || 'Demo.2026!');
-  const kullanici = (eposta, rol) => prisma.kullanici.create({ data: { eposta, rol, sifreHash } });
-
-  const koordinator = await kullanici('koordinator@ornek.edu.tr', 'KOORDINATOR');
-  await kullanici('baskan@ornek.edu.tr', 'BOLUM_BASKANI');
-
-  // --- Kural ayarları (docs/PROJE-NOTLARI.md §3). Değerler yönergeden; koordinatör sonradan yeni sürüm ekler. ---
-  const capYonergesi = new Date('2026-06-02T00:00:00+03:00');
-  const ydpYonergesi = new Date('2023-10-26T00:00:00+03:00');
-  const ayarlar = [
+// --- Kural ayarları (docs/PROJE-NOTLARI.md §3). Değerler yönergeden; koordinatör sonradan yeni sürüm ekler. ---
+const capYonergesi = new Date('2026-06-02T00:00:00+03:00');
+const ydpYonergesi = new Date('2023-10-26T00:00:00+03:00');
+const AYARLAR = [
     ['cap.anadal_gano_esik', 2.72, 'ÇAP: anadal GANO alt eşiği', 'ÇAP Yön. Md. 9/1-e, 8/1-c', capYonergesi],
     ['cap.anadal_gano_alt_sinir', 2.5, 'ÇAP: bir defaya mahsus düşülebilecek alt sınır', 'ÇAP Yön. Md. 9/1-e', capYonergesi],
     ['cap.ders_almama_donem', 2, 'ÇAP: üst üste ders almama sınırı (dönem)', 'ÇAP Yön. Md. 9/1-d', capYonergesi],
@@ -51,12 +38,39 @@ async function main() {
     ['not.ortalama_agirlik', 'AKTS', 'Ortalama hesabında ağırlık', 'Tasarım kararı', capYonergesi],
     ['dosya.izinli_turler', ['application/pdf', 'image/jpeg', 'image/png'], 'Yüklenebilecek dosya türleri', 'Tasarım kararı', capYonergesi],
     ['dosya.max_mb', 10, 'En büyük dosya boyutu (MB)', 'Tasarım kararı', capYonergesi],
-  ];
-  for (const [anahtar, deger, aciklama, dayanak, gecerlilikBaslangic] of ayarlar) {
+    ['not.basarisiz_harfler', ['FD', 'FF', 'F', 'K'], 'Başarısız sayılan harf notları (diğerleri geçer)',
+      'Selçuk Üniversitesi not sistemi sayfası; koordinatöre teyit ettirilecek', capYonergesi],
+];
+
+// Eksik ayar anahtarlarını ekler. Mevcut veritabanında da (canlı ortam dahil) çalışır; var olan
+// sürümlere dokunmaz. Böylece sonradan eklenen bir kural ayarı her ortama gelir.
+async function ayarlariTamamla(koordinatorId) {
+  const mevcut = new Set((await prisma.kuralAyari.findMany({ select: { anahtar: true } })).map((a) => a.anahtar));
+  for (const [anahtar, deger, aciklama, dayanak, gecerlilikBaslangic] of AYARLAR) {
+    if (mevcut.has(anahtar)) continue;
     await prisma.kuralAyari.create({
-      data: { anahtar, deger, aciklama, dayanak, gecerlilikBaslangic, girenId: koordinator.id },
+      data: { anahtar, deger, aciklama, dayanak, gecerlilikBaslangic, girenId: koordinatorId },
     });
+    console.log(`Kural ayarı eklendi: ${anahtar}`);
   }
+}
+
+async function main() {
+  if (await prisma.bolum.count()) {
+    const koordinator = await prisma.kullanici.findFirst({ where: { rol: 'KOORDINATOR' }, orderBy: { olusturma: 'asc' } });
+    await ayarlariTamamla(koordinator.id);
+    console.log('Örnek veri zaten yüklü, atlandı.');
+    return;
+  }
+
+  // --- Kullanıcılar (3 rol) ---
+  const sifreHash = await argon2.hash(process.env.DEMO_SIFRE || 'Demo.2026!');
+  const kullanici = (eposta, rol) => prisma.kullanici.create({ data: { eposta, rol, sifreHash } });
+
+  const koordinator = await kullanici('koordinator@ornek.edu.tr', 'KOORDINATOR');
+  await kullanici('baskan@ornek.edu.tr', 'BOLUM_BASKANI');
+
+  await ayarlariTamamla(koordinator.id);
 
   // --- Bölümler ---
   const eem = await prisma.bolum.create({ data: { kod: 'EEM', ad: 'Elektrik-Elektronik Mühendisliği' } });

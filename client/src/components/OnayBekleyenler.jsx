@@ -1,21 +1,23 @@
 import { useEffect, useState } from 'react';
 import { Link as RouterLink } from 'react-router';
 import {
-  Alert, Button, Link, Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography,
+  Alert, Box, Button, Link, Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography,
 } from '@mui/material';
 import { api } from '../api.js';
 import { kararVer } from '../planKarari.js';
-import { BELGE_TURU, boyutYaz } from '../etiketler.js';
+import { useIslemDialog } from './IslemDialog.jsx';
+import { BELGE_TURU, ONAY_DURUMU, boyutYaz, donemAdi, tarihYaz } from '../etiketler.js';
 
-// Koordinatörün onay kuyruğu: öğrencilerin seçtiği dersler ve yüklediği belgeler.
-// Bölüm başkanı listeyi görür ama düğmeleri görmez.
+// Koordinatörün onay kuyruğu: ders seçimleri, dönem ders kayıtları, dönem sonu notları, belgeler
+// ve katalog dışı ders talepleri. Bölüm başkanı listeyi görür ama düğmeleri görmez.
 export default function OnayBekleyenler({ onaylayabilir = false, degisti = () => {} }) {
-  const [dersler, setDersler] = useState([]);
+  const [kuyruk, setKuyruk] = useState({ bekleyenler: [], denemeler: [], notlar: [], talepler: [] });
   const [belgeler, setBelgeler] = useState([]);
   const [hata, setHata] = useState('');
+  const [islemAc, islemPenceresi] = useIslemDialog();
 
   function yukle() {
-    api('/onay-bekleyenler').then((v) => setDersler(v.bekleyenler)).catch((e) => setHata(e.message));
+    api('/onay-bekleyenler').then(setKuyruk).catch((e) => setHata(e.message));
     api('/onay-bekleyen-belgeler').then((v) => setBelgeler(v.belgeler)).catch((e) => setHata(e.message));
   }
   useEffect(() => { yukle(); }, []);
@@ -23,10 +25,7 @@ export default function OnayBekleyenler({ onaylayabilir = false, degisti = () =>
   async function karar(kaynak, id, tur) {
     setHata('');
     try {
-      if (await kararVer(kaynak, id, tur)) {
-        yukle();
-        degisti();
-      }
+      await kararVer(islemAc, kaynak, id, tur, () => { yukle(); degisti(); });
     } catch (e) {
       setHata(e.message);
     }
@@ -41,72 +40,93 @@ export default function OnayBekleyenler({ onaylayabilir = false, degisti = () =>
       <Button size="small" color="error" onClick={() => karar(kaynak, id, 'REDDET')}>Reddet</Button>
     </TableCell>
   );
+  // Bir bölüm: başlık, sütun adları ve satırlar
+  const bolum = (baslik, sutunlar, satirlar, aciklama) => satirlar.length > 0 && (
+    <Box sx={{ mb: 2 }}>
+      <Typography variant="subtitle1" sx={{ px: 2, pt: 1 }}>{baslik} ({satirlar.length})</Typography>
+      {aciklama && <Typography variant="caption" color="text.secondary" sx={{ px: 2 }}>{aciklama}</Typography>}
+      <Box sx={{ overflowX: 'auto' }}>
+        <Table size="small">
+          <TableHead>
+            <TableRow>
+              {sutunlar.map((s) => <TableCell key={s}>{s}</TableCell>)}
+              {onaylayabilir && <TableCell />}
+            </TableRow>
+          </TableHead>
+          <TableBody>{satirlar}</TableBody>
+        </Table>
+      </Box>
+    </Box>
+  );
+
+  const { bekleyenler, denemeler, notlar, talepler } = kuyruk;
+  const bos = !bekleyenler.length && !denemeler.length && !notlar.length && !talepler.length && !belgeler.length;
 
   return (
     <TableContainer component={Paper}>
       <Typography variant="h6" sx={{ p: 2 }}>Onay Bekleyenler</Typography>
-      {hata && <Alert severity="error" sx={{ mx: 2, mb: 2 }}>{hata}</Alert>}
-      {dersler.length === 0 && belgeler.length === 0 && (
-        <Alert severity="success" sx={{ m: 2 }}>Onay bekleyen kayıt yok.</Alert>
-      )}
+      {hata && <Alert severity="error" sx={{ mx: 2, mb: 2 }} onClose={() => setHata('')}>{hata}</Alert>}
+      {bos && <Alert severity="success" sx={{ m: 2 }}>Onay bekleyen kayıt yok.</Alert>}
 
-      {dersler.length > 0 && (
-        <>
-          <Typography variant="subtitle1" sx={{ px: 2, pt: 1 }}>Ders seçimleri</Typography>
-          <Table size="small">
-            <TableHead>
-              <TableRow>
-                <TableCell>Tarih</TableCell>
-                <TableCell>Öğrenci</TableCell>
-                <TableCell>Ders</TableCell>
-                <TableCell>AKTS</TableCell>
-                {onaylayabilir && <TableCell />}
-              </TableRow>
-            </TableHead>
-            <TableBody>
-              {dersler.map((b) => (
-                <TableRow key={b.id}>
-                  <TableCell>{new Date(b.olusturma).toLocaleString('tr-TR')}</TableCell>
-                  <TableCell>{ogrenciBaglantisi(b.ogrenci)}</TableCell>
-                  <TableCell>{b.ders.kod} {b.ders.ad}</TableCell>
-                  <TableCell>{b.ders.akts}</TableCell>
-                  {dugmeler('/plan', b.id)}
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </>
-      )}
+      {bolum('Ders seçimleri', ['Tarih', 'Öğrenci', 'Ders', 'AKTS'], bekleyenler.map((b) => (
+        <TableRow key={b.id}>
+          <TableCell>{tarihYaz(b.olusturma)}</TableCell>
+          <TableCell>{ogrenciBaglantisi(b.ogrenci)}</TableCell>
+          <TableCell>{b.ders.kod} {b.ders.ad}</TableCell>
+          <TableCell>{b.ders.akts}</TableCell>
+          {dugmeler('/plan', b.id)}
+        </TableRow>
+      )))}
 
-      {belgeler.length > 0 && (
-        <>
-          <Typography variant="subtitle1" sx={{ px: 2, pt: 2 }}>Belgeler</Typography>
-          <Table size="small">
-            <TableHead>
-              <TableRow>
-                <TableCell>Tarih</TableCell>
-                <TableCell>Öğrenci</TableCell>
-                <TableCell>Belge</TableCell>
-                <TableCell>Dosya</TableCell>
-                {onaylayabilir && <TableCell />}
-              </TableRow>
-            </TableHead>
-            <TableBody>
-              {belgeler.map((b) => (
-                <TableRow key={b.id}>
-                  <TableCell>{new Date(b.olusturma).toLocaleString('tr-TR')}</TableCell>
-                  <TableCell>{ogrenciBaglantisi(b.ogrenci)}</TableCell>
-                  <TableCell>{BELGE_TURU[b.tur]} (sürüm {b.surumNo})</TableCell>
-                  <TableCell>
-                    <Link href={`/api/belgeler/${b.id}/dosya`}>{b.orijinalAd}</Link> ({boyutYaz(b.boyut)})
-                  </TableCell>
-                  {dugmeler('/belgeler', b.id)}
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </>
-      )}
+      {bolum('Dönem ders kayıtları', ['Tarih', 'Öğrenci', 'Ders', 'Dönem'], denemeler.map((d) => (
+        <TableRow key={d.id}>
+          <TableCell>{tarihYaz(d.olusturma)}</TableCell>
+          <TableCell>{ogrenciBaglantisi(d.planDersi.ogrenci)}</TableCell>
+          <TableCell>{d.planDersi.ders.kod} {d.planDersi.ders.ad}</TableCell>
+          <TableCell>{donemAdi(d.alinanDonem)}</TableCell>
+          {dugmeler('/denemeler', d.id)}
+        </TableRow>
+      )))}
+
+      {bolum('Dönem sonu notları', ['Tarih', 'Öğrenci', 'Ders', 'Dönem', 'Not', 'Transkript'], notlar.map((n) => (
+        <TableRow key={n.id}>
+          <TableCell>{tarihYaz(n.olusturma)}</TableCell>
+          <TableCell>{ogrenciBaglantisi(n.deneme.planDersi.ogrenci)}</TableCell>
+          <TableCell>{n.deneme.planDersi.ders.kod} {n.deneme.planDersi.ders.ad}</TableCell>
+          <TableCell>{donemAdi(n.deneme.alinanDonem)}</TableCell>
+          <TableCell><b>{n.harfNotu}</b></TableCell>
+          <TableCell>
+            <Link href={`/api/belgeler/${n.transkriptBelge.id}/dosya`}>{n.transkriptBelge.orijinalAd}</Link>
+            {' '}({ONAY_DURUMU[n.transkriptBelge.onayDurumu].etiket})
+          </TableCell>
+          {dugmeler('/not-girisleri', n.id)}
+        </TableRow>
+      )), 'Notu transkriptle karşılaştırıp onaylayın; onaylanan not ders denemesine yazılır.')}
+
+      {bolum('Belgeler', ['Tarih', 'Öğrenci', 'Belge', 'Dosya'], belgeler.map((b) => (
+        <TableRow key={b.id}>
+          <TableCell>{tarihYaz(b.olusturma)}</TableCell>
+          <TableCell>{ogrenciBaglantisi(b.ogrenci)}</TableCell>
+          <TableCell>{BELGE_TURU[b.tur]} (sürüm {b.surumNo})</TableCell>
+          <TableCell>
+            <Link href={`/api/belgeler/${b.id}/dosya`}>{b.orijinalAd}</Link> ({boyutYaz(b.boyut)})
+          </TableCell>
+          {dugmeler('/belgeler', b.id)}
+        </TableRow>
+      )))}
+
+      {bolum('Katalog dışı ders talepleri', ['Tarih', 'Öğrenci', 'İstenen ders', 'Açıklama'], talepler.map((t) => (
+        <TableRow key={t.id}>
+          <TableCell>{tarihYaz(t.olusturma)}</TableCell>
+          <TableCell>{ogrenciBaglantisi(t.ogrenci)}</TableCell>
+          <TableCell>{t.dersKodu} {t.dersAdi}</TableCell>
+          <TableCell>{t.aciklama}</TableCell>
+          {onaylayabilir && (
+            <TableCell><Button size="small" component={RouterLink} to="/katalog">Yanıtla</Button></TableCell>
+          )}
+        </TableRow>
+      )))}
+      {islemPenceresi}
     </TableContainer>
   );
 }

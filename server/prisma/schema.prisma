@@ -201,6 +201,8 @@ model Kullanici {
   onayladigiPlanlar        PlanDersi[]             @relation("PlanOnaylayan")
   olusturduguDenemeler     DersDenemesi[]          @relation("DenemeOlusturan")
   onayladigiDenemeler      DersDenemesi[]          @relation("DenemeOnaylayan")
+  girdigiNotlar            NotGirisi[]             @relation("NotGirisiOlusturan")
+  onayladigiNotlar         NotGirisi[]             @relation("NotGirisiOnaylayan")
   girdigiGanolar           AnadalGanoKaydi[]
   yukledigiBelgeler        Belge[]                 @relation("BelgeYukleyen")
   onayladigiBelgeler       Belge[]                 @relation("BelgeOnaylayan")
@@ -497,10 +499,36 @@ model DersDenemesi {
   transkriptBelge Belge?     @relation("DenemeTranskripti", fields: [transkriptBelgeId], references: [id], onDelete: Restrict)
   olusturan       Kullanici  @relation("DenemeOlusturan", fields: [olusturanId], references: [id], onDelete: Restrict)
   onaylayan       Kullanici? @relation("DenemeOnaylayan", fields: [onaylayanId], references: [id], onDelete: Restrict)
+  notGirisleri    NotGirisi[]
 
   @@index([planDersiId])
   @@index([alinanDonemId])
   @@map("ders_denemesi")
+}
+
+// Öğrencinin dönem sonu not girişi. Onaylı ders denemesi öğrenciye kilitli olduğundan not ayrı bir
+// kayıt olarak onaya gelir; koordinatör transkriptle karşılaştırıp onaylayınca not denemeye yazılır.
+// S2: transkript belgesi zorunludur (alan boş olamaz).
+model NotGirisi {
+  id                String     @id @default(uuid()) @db.Uuid
+  denemeId          String     @map("deneme_id") @db.Uuid
+  harfNotu          String     @map("harf_notu")
+  transkriptBelgeId String     @map("transkript_belge_id") @db.Uuid
+  onayDurumu        OnayDurumu @default(ONAY_BEKLIYOR) @map("onay_durumu")
+  redGerekcesi      String?    @map("red_gerekcesi")
+  olusturanId       String     @map("olusturan_id") @db.Uuid
+  onaylayanId       String?    @map("onaylayan_id") @db.Uuid
+  onayTarihi        DateTime?  @map("onay_tarihi") @db.Timestamptz(6)
+  olusturma         DateTime   @default(now()) @db.Timestamptz(6)
+  guncelleme        DateTime   @updatedAt @db.Timestamptz(6)
+
+  deneme          DersDenemesi @relation(fields: [denemeId], references: [id], onDelete: Restrict)
+  transkriptBelge Belge        @relation("NotTranskripti", fields: [transkriptBelgeId], references: [id], onDelete: Restrict)
+  olusturan       Kullanici    @relation("NotGirisiOlusturan", fields: [olusturanId], references: [id], onDelete: Restrict)
+  onaylayan       Kullanici?   @relation("NotGirisiOnaylayan", fields: [onaylayanId], references: [id], onDelete: Restrict)
+
+  @@index([denemeId])
+  @@map("not_girisi")
 }
 
 // Katalogda olmayan ders için öğrencinin koordinatöre talebi (S3)
@@ -566,6 +594,7 @@ model Belge {
   onaylayan        Kullanici?     @relation("BelgeOnaylayan", fields: [onaylayanId], references: [id], onDelete: Restrict)
   muafPlanDersleri PlanDersi[]    @relation("MuafiyetBelgesi")
   notDenemeleri    DersDenemesi[] @relation("DenemeTranskripti")
+  notGirisleri     NotGirisi[]    @relation("NotTranskripti")
   mesajlar         Mesaj[]
   izinliDonemler   IzinliDonem[]
   kararlar         Karar[]

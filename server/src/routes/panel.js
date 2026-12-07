@@ -9,14 +9,18 @@ router.use(girisGerekli);
 router.get('/panel', async (req, res) => {
   if (req.kullanici.rol === 'OGRENCI') return res.json(await ogrenciOzeti(req.kullanici.id));
 
-  const [toplam, cap, ydp, bekleyenDers, bekleyenBelge] = await Promise.all([
+  const bekliyor = { where: { onayDurumu: 'ONAY_BEKLIYOR' } };
+  const [toplam, cap, ydp, ...bekleyenler] = await Promise.all([
     prisma.ogrenci.count(),
     prisma.ogrenci.count({ where: { programTuru: 'CAP' } }),
     prisma.ogrenci.count({ where: { programTuru: 'YDP' } }),
-    prisma.planDersi.count({ where: { onayDurumu: 'ONAY_BEKLIYOR' } }),
-    prisma.belge.count({ where: { onayDurumu: 'ONAY_BEKLIYOR' } }),
+    prisma.planDersi.count(bekliyor),
+    prisma.belge.count(bekliyor),
+    prisma.dersDenemesi.count(bekliyor),
+    prisma.notGirisi.count(bekliyor),
+    prisma.katalogDisiDersTalebi.count({ where: { durum: 'BEKLIYOR' } }),
   ]);
-  res.json({ ogrenciSayisi: { toplam, cap, ydp }, onayBekleyen: bekleyenDers + bekleyenBelge });
+  res.json({ ogrenciSayisi: { toplam, cap, ydp }, onayBekleyen: bekleyenler.reduce((t, n) => t + n, 0) });
 });
 
 // Öğrenci yalnız kendi kaydını görür: kimlik oturumdan alınır, adresten değil.

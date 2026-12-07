@@ -1,23 +1,33 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Alert, Button, Dialog, DialogActions, DialogContent, DialogTitle, MenuItem, Stack, TextField, Typography,
 } from '@mui/material';
 import { api } from '../api.js';
-import { BELGE_TURU, OGRENCI_BELGE_TURLERI } from '../etiketler.js';
+import { BELGE_TURU, DONEMLI_BELGELER, OGRENCI_BELGE_TURLERI, donemAdi } from '../etiketler.js';
 
 // Öğrencinin belge yüklediği pencere. Asıl tür ve güvenlik kontrolü sunucudadır.
+// Transkriptlerde hangi döneme ait olduğu seçilir.
 export default function BelgeYukleDialog({ acik, kapat, yuklendi }) {
   const [tur, setTur] = useState('KABUL_VE_DERS_PROTOKOLU');
+  const [donemler, setDonemler] = useState([]);
+  const [donemId, setDonemId] = useState('');
   const [dosya, setDosya] = useState(null);
   const [hata, setHata] = useState('');
   const [gonderiliyor, setGonderiliyor] = useState(false);
+  const donemli = DONEMLI_BELGELER.includes(tur);
+
+  useEffect(() => {
+    if (acik) api('/donemler').then((v) => setDonemler(v.donemler)).catch((e) => setHata(e.message));
+  }, [acik]);
 
   async function gonder(e) {
     e.preventDefault();
     setHata('');
+    if (donemli && !donemId) return setHata('Transkriptin ait olduğu dönemi seçin.');
     if (!dosya) return setHata('Dosya seçin.');
     const form = new FormData();
     form.append('tur', tur);
+    if (donemli) form.append('donemId', donemId);
     form.append('dosya', dosya);
     setGonderiliyor(true);
     try {
@@ -40,6 +50,11 @@ export default function BelgeYukleDialog({ acik, kapat, yuklendi }) {
           <TextField select label="Belge türü" value={tur} onChange={(e) => setTur(e.target.value)}>
             {OGRENCI_BELGE_TURLERI.map((t) => <MenuItem key={t} value={t}>{BELGE_TURU[t]}</MenuItem>)}
           </TextField>
+          {donemli && (
+            <TextField select label="Dönem" value={donemId} onChange={(e) => setDonemId(e.target.value)}>
+              {donemler.map((d) => <MenuItem key={d.id} value={d.id}>{donemAdi(d)}</MenuItem>)}
+            </TextField>
+          )}
           <Button variant="outlined" component="label">
             Dosya Seç
             <input hidden type="file" accept=".pdf,.png,.jpg,.jpeg" onChange={(e) => setDosya(e.target.files[0] ?? null)} />
@@ -48,6 +63,7 @@ export default function BelgeYukleDialog({ acik, kapat, yuklendi }) {
           <Alert severity="info">
             PDF, PNG veya JPEG; en çok 5 MB. Belge koordinatör onaylayana kadar "Onay bekliyor" durumunda kalır.
             Yüklenen belgeler silinemez; düzeltme için yeni sürüm yüklenir.
+            {tur === 'CAP_YDP_TRANSKRIPTI' && ' Dönem sonu notları, o dönemin ÇAP/YDP transkripti yüklenmeden onaya gönderilemez.'}
           </Alert>
         </Stack>
       </DialogContent>

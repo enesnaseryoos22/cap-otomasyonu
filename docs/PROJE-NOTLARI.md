@@ -17,44 +17,44 @@ Bu dosya, `docs/belgeler/` altındaki belgelerin ve koordinatör e-postasının 
 Bir özellik bitince kutusu işaretlenir. Demo kapsamındakiler **[30 Ekim]** ile gösterilmiştir.
 
 **Kapsam ve veri**
-- [ ] Sistem yalnız BM içindir; başvuru ve seçim yoktur. Koordinatör, kabul edilen öğrenciyi ekler **[30 Ekim]**
-- [ ] Öğrenci, ÇAP veya YDP olarak kayıtlıdır; ikisi aynı sistemde yönetilir
+- [x] Sistem yalnız BM içindir; başvuru ve seçim yoktur. Koordinatör, kabul edilen öğrenciyi ekler **[30 Ekim]**
+- [x] Öğrenci, ÇAP veya YDP olarak kayıtlıdır; ikisi aynı sistemde yönetilir
 - [ ] OBİS bağlantısı yok, ama tüm yazmalar tek servis katmanından geçer. Öğrenci no benzersiz anahtardır; CSV ile içe aktarılabilir
 
 **Kullanıcılar ve giriş**
-- [ ] Yalnız 3 rol vardır: Koordinatör, Öğrenci, Bölüm başkanı (salt okunur) **[30 Ekim]**
-- [ ] Hesapları koordinatör açar; öğrenci kendi kendine kayıt olamaz. Giriş güvenlidir **[30 Ekim]**
+- [x] Yalnız 3 rol vardır: Koordinatör, Öğrenci, Bölüm başkanı (salt okunur) **[30 Ekim]**
+- [x] Hesapları koordinatör açar; öğrenci kendi kendine kayıt olamaz. Giriş güvenlidir **[30 Ekim]**
 
 **Koordinatör**
-- [ ] Öğrenci ekler: öğrenci no, ad soyad, okul e-postası, ÇAP/YDP, kabul dönemi **[30 Ekim]**
-- [ ] Belge ve kayıtları onaylar veya gerekçesiyle reddeder **[30 Ekim]**
+- [x] Öğrenci ekler: öğrenci no, ad soyad, okul e-postası, ÇAP/YDP, kabul dönemi **[30 Ekim]**
+- [x] Belge ve kayıtları onaylar veya gerekçesiyle reddeder **[30 Ekim]**
 - [ ] Öğrenciden ek belge veya bilgi ister; istek ve yanıt izlenir
 - [ ] Öğrenci kartına öğrencinin göremediği özel not ekler
 - [ ] Kuralları ve sistem ayarlarını girer ve günceller
-- [ ] Kaydı gerekçesiyle düzeltir veya iptal eder
+- [x] Kaydı gerekçesiyle düzeltir veya iptal eder
 - [ ] Mezuniyet, sertifika ve kayıt silme kararını verir
 
 **Öğrenci**
-- [ ] İmzalı formları taratıp yükler **[30 Ekim]**
-- [ ] Alacağı dersleri katalogdan seçer veya kodla arar. Serbest metin girilemez; katalog dışı ders için talep gönderir **[30 Ekim]**
-- [ ] Her dönem aldığı dersleri girer
-- [ ] Dönem sonunda notlarını girer ve transkript yükler. Transkript yüklenmeden notlar onaya gönderilemez
+- [x] İmzalı formları taratıp yükler **[30 Ekim]**
+- [x] Alacağı dersleri katalogdan seçer veya kodla arar. Serbest metin girilemez; katalog dışı ders için talep gönderir **[30 Ekim]**
+- [x] Her dönem aldığı dersleri girer
+- [x] Dönem sonunda notlarını girer ve transkript yükler. Transkript yüklenmeden notlar onaya gönderilemez
 - [ ] Koordinatörle mesajlaşır
-- [ ] Kendi durumunu görür: geçtiği ve kalan dersler, onay bekleyen işlemler **[30 Ekim]**
+- [x] Kendi durumunu görür: geçtiği ve kalan dersler, onay bekleyen işlemler **[30 Ekim]**
 
 **Onay ve ders takibi**
-- [ ] Girilen kayıt "onay bekliyor" durumunda başlar ve onaylanınca kilitlenir. Düzeltmeyi yalnız koordinatör yapar ve düzeltme kaydedilir **[30 Ekim]**
-- [ ] Her ders için alındığı ve geçildiği dönem, not ve durum görülür. Her deneme ayrı tutulur
-- [ ] Tamamlanan ve kalan dersler AKTS ile tek bakışta görülür **[30 Ekim]**
-- [ ] Koordinatör öğrencinin ders listesine ders ekler veya çıkarır; gerekçe ve tarih kaydedilir. Geçilmiş dersler etkilenmez
-- [ ] Koordinatör ders kataloğunu düzenler: ekleme, güncelleme, pasife alma **[30 Ekim]**
+- [x] Girilen kayıt "onay bekliyor" durumunda başlar ve onaylanınca kilitlenir. Düzeltmeyi yalnız koordinatör yapar ve düzeltme kaydedilir **[30 Ekim]**
+- [x] Her ders için alındığı ve geçildiği dönem, not ve durum görülür. Her deneme ayrı tutulur
+- [x] Tamamlanan ve kalan dersler AKTS ile tek bakışta görülür **[30 Ekim]**
+- [x] Koordinatör öğrencinin ders listesine ders ekler veya çıkarır; gerekçe ve tarih kaydedilir. Geçilmiş dersler etkilenmez
+- [x] Koordinatör ders kataloğunu düzenler: ekleme, güncelleme, pasife alma **[30 Ekim]**
 
 **Belgeler, mesajlar, denetim**
-- [ ] Belge arşivinde tür ve durum (bekliyor, onaylandı, reddedildi) tutulur. Eski sürümler kalır; öğrenci belge silemez **[30 Ekim]**
+- [x] Belge arşivinde tür ve durum (bekliyor, onaylandı, reddedildi) tutulur. Eski sürümler kalır; öğrenci belge silemez **[30 Ekim]**
 - [ ] Dosya kontrolü: tür, boyut, bozuk veya zararlı dosya. Öğrenci yalnız kendi kartına yükler ve yalnız kendi belgelerini görür **[30 Ekim]**
 - [ ] Mesajlar kalıcıdır, ek alır ve bildirim gönderir
-- [ ] İşlem kaydı tutulur: kim, ne zaman, ne, eski ve yeni değer. Değiştirilemez; bölüm başkanı görebilir **[30 Ekim: temel hali]**
-- [ ] Hiçbir veri fiziksel olarak silinmez ("iptal")
+- [x] İşlem kaydı tutulur: kim, ne zaman, ne, eski ve yeni değer. Değiştirilemez; bölüm başkanı görebilir **[30 Ekim: temel hali]**
+- [x] Hiçbir veri fiziksel olarak silinmez ("iptal")
 
 **Kurallar, mevcut öğrenciler, güvenlik**
 - [ ] Sayısal kurallar ayarlardadır ve sürümlüdür; geçmiş kontroller yeniden yazılmaz

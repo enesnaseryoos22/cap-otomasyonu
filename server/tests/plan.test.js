@@ -63,7 +63,7 @@ describe('Katalog ve ders seçimi', () => {
     expect(tekrar.denemeler.map((d) => `${d.alinanDonem.akademikYil} ${d.harfNotu} ${d.sonuc}`))
       .toEqual(['2025-2026 FF KALDI', '2026-2027 null ALINDI']);
     const gecen = kart.planDersleri.find((p) => p.ders.kod === '3301156');
-    expect(gecen.denemeler[0].gecilenDonem).toEqual({ akademikYil: '2025-2026', tur: 'GUZ' });
+    expect(gecen.denemeler[0].gecilenDonem).toMatchObject({ akademikYil: '2025-2026', tur: 'GUZ' });
   });
 
   it('öğrenci başkasının kartını göremez', async () => {

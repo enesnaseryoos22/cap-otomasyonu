@@ -31,8 +31,28 @@ export const BELGE_TURU = {
   MESAJ_EKI: 'Mesaj eki',
 };
 // Öğrencinin yükleyebileceği türler (sunucudaki liste ile aynı)
-export const OGRENCI_BELGE_TURLERI = ['KABUL_VE_DERS_PROTOKOLU', 'DERS_KAYIT_FORMU', 'MUAFIYET_FORMU', 'EK_BELGE'];
+export const OGRENCI_BELGE_TURLERI = [
+  'KABUL_VE_DERS_PROTOKOLU', 'DERS_KAYIT_FORMU', 'CAP_YDP_TRANSKRIPTI', 'ANADAL_TRANSKRIPTI', 'MUAFIYET_FORMU', 'EK_BELGE',
+];
+// Döneme bağlı belgeler (dönem seçilir)
+export const DONEMLI_BELGELER = ['CAP_YDP_TRANSKRIPTI', 'ANADAL_TRANSKRIPTI'];
+
+// Kaydın nereden geldiği
+export const KAYNAK = {
+  OGRENCI: 'Öğrenci', KOORDINATOR: 'Koordinatör', GECMIS_AKTARIM: 'Geçmiş aktarım', CSV_AKTARIM: 'CSV aktarımı',
+};
+
+export const TALEP_DURUMU = {
+  BEKLIYOR: { etiket: 'Bekliyor', renk: 'warning' },
+  KABUL_EDILDI: { etiket: 'Kabul edildi', renk: 'success' },
+  REDDEDILDI: { etiket: 'Reddedildi', renk: 'error' },
+  IPTAL: { etiket: 'İptal', renk: 'default' },
+};
+
+export const DERS_TURU_SECENEKLERI = Object.entries(DERS_TURU).map(([deger, etiket]) => ({ deger, etiket }));
 
 export const boyutYaz = (bayt) => (bayt < 1024 * 1024 ? `${Math.ceil(bayt / 1024)} KB` : `${(bayt / 1024 / 1024).toFixed(1)} MB`);
 
 export const donemAdi = (d) => (d ? `${d.akademikYil} ${DONEM[d.tur]}` : '');
+export const donemSecenekleri = (donemler) => donemler.map((d) => ({ deger: d.id, etiket: donemAdi(d) }));
+export const tarihYaz = (t) => (t ? new Date(t).toLocaleDateString('tr-TR') : '');

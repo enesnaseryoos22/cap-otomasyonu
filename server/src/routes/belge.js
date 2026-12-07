@@ -17,8 +17,12 @@ const yukleyici = multer({
   defParamCharset: 'utf8', // Türkçe dosya adları
 });
 
-// Öğrencinin yükleyebileceği belge türleri (transkript, not girişiyle birlikte sonraki aşamada)
-const OGRENCI_BELGE_TURLERI = ['KABUL_VE_DERS_PROTOKOLU', 'DERS_KAYIT_FORMU', 'MUAFIYET_FORMU', 'EK_BELGE'];
+// Öğrencinin yükleyebileceği belge türleri
+const OGRENCI_BELGE_TURLERI = [
+  'KABUL_VE_DERS_PROTOKOLU', 'DERS_KAYIT_FORMU', 'CAP_YDP_TRANSKRIPTI', 'ANADAL_TRANSKRIPTI', 'MUAFIYET_FORMU', 'EK_BELGE',
+];
+// Döneme bağlı belgeler: hangi dönemin transkripti olduğu zorunludur
+const DONEMLI_TURLER = ['CAP_YDP_TRANSKRIPTI', 'ANADAL_TRANSKRIPTI'];
 
 function tekDosya(req, res, next) {
   yukleyici.single('dosya')(req, res, (err) => {
@@ -33,6 +37,14 @@ function tekDosya(req, res, next) {
 router.post('/belgeler', rolGerekli('OGRENCI'), tekDosya, async (req, res, next) => {
   const tur = z.enum(OGRENCI_BELGE_TURLERI).safeParse(req.body?.tur);
   if (!tur.success) return res.status(400).json({ hata: 'Belge türü seçin.' });
+  let donemId = null;
+  if (DONEMLI_TURLER.includes(tur.data)) {
+    const donem = z.string().uuid().safeParse(req.body?.donemId);
+    if (!donem.success || !(await prisma.donem.findUnique({ where: { id: donem.data } }))) {
+      return res.status(400).json({ hata: 'Transkriptin ait olduğu dönemi seçin.' });
+    }
+    donemId = donem.data;
+  }
 
   let kontrol;
   try {
@@ -51,15 +63,16 @@ router.post('/belgeler', rolGerekli('OGRENCI'), tekDosya, async (req, res, next)
   try {
     const ogrenci = await prisma.ogrenci.findUnique({ where: { kullaniciId: req.kullanici.id } });
     const sonuc = await prisma.$transaction(async (tx) => {
+      // Sürüm zinciri tür başına (transkriptte tür ve dönem başına) tutulur
       const onceki = await tx.belge.findFirst({
-        where: { ogrenciId: ogrenci.id, tur: tur.data },
+        where: { ogrenciId: ogrenci.id, tur: tur.data, donemId },
         orderBy: { surumNo: 'desc' },
       });
       if (onceki?.onayDurumu === 'ONAY_BEKLIYOR') return { hata: 'Bu türde onay bekleyen bir belgeniz var.' };
 
       const belge = await tx.belge.create({
         data: {
-          ogrenciId: ogrenci.id, tur: tur.data, orijinalAd: kontrol.guvenliAd,
+          ogrenciId: ogrenci.id, tur: tur.data, donemId, orijinalAd: kontrol.guvenliAd,
           depoAdi: crypto.randomUUID(), mimeTuru: kontrol.mime, boyut: req.file.size,
           sha256: crypto.createHash('sha256').update(req.file.buffer).digest('hex'),
           surumNo: onceki ? onceki.surumNo + 1 : 1, oncekiSurumId: onceki?.id ?? null,
@@ -70,7 +83,7 @@ router.post('/belgeler', rolGerekli('OGRENCI'), tekDosya, async (req, res, next)
       });
       await islemKaydet({
         kullaniciId: req.kullanici.id, eylem: 'BELGE_YUKLENDI', varlik: 'Belge', varlikId: belge.id,
-        yeniDeger: { tur: belge.tur, dosya: belge.orijinalAd, surum: belge.surumNo, sha256: belge.sha256 },
+        yeniDeger: { tur: belge.tur, dosya: belge.orijinalAd, surum: belge.surumNo, donemId, sha256: belge.sha256 },
         ipAdresi: req.ip,
       }, tx);
       return { belge };
