@@ -5,7 +5,7 @@
     "node": "24.x"
   },
   "scripts": {
-    "build": "npm ci --prefix server --include=dev && npm ci --prefix client --include=dev && npm run build --prefix client && npm run db:deploy --prefix server",
+    "build": "npm ci --prefix server --include=dev && npm ci --prefix client --include=dev && npm run build --prefix client && npm run db:deploy --prefix server && npm run db:seed --prefix server",
     "start": "npm start --prefix server",
     "test": "cd server && npm test"
   },
