@@ -6,6 +6,7 @@ import KatalogDialog from '../components/KatalogDialog.jsx';
 import BelgeYukleDialog from '../components/BelgeYukleDialog.jsx';
 import NotGirisDialog from '../components/NotGirisDialog.jsx';
 import DersTalepleri from '../components/DersTalepleri.jsx';
+import Mesajlar from '../components/Mesajlar.jsx';
 import { api } from '../api.js';
 
 // Öğrenci yalnız kendi kartını görür: katalogdan ders seçer, dönem derslerini ve notlarını girer, belge yükler.
@@ -47,6 +48,7 @@ export default function OgrenciPaneli() {
         belgeDugmesi={<Button variant="contained" onClick={() => setPencere('belge')}>Belge Yükle</Button>}
       />
       <DersTalepleri rol="OGRENCI" />
+      <Mesajlar rol="OGRENCI" />
 
       <KatalogDialog
         acik={pencere === 'katalog'} kapat={kapat} sec={dersSec} plandakiKodlar={plandakiKodlar} protokolFiltresi

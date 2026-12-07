@@ -2,6 +2,7 @@ import { AppBar, Box, Button, Container, Toolbar, Typography } from '@mui/materi
 import { useNavigate } from 'react-router';
 import { useOturum } from '../auth/Oturum.jsx';
 import { ROL } from '../etiketler.js';
+import BildirimZili from './BildirimZili.jsx';
 
 // Giriş sonrası tüm sayfaların ortak çerçevesi: üst çubuk ve içerik alanı
 export default function AnaDuzen({ baslik, children }) {
@@ -23,6 +24,7 @@ export default function AnaDuzen({ baslik, children }) {
           <Typography variant="body2" sx={{ mr: 2 }}>
             {kullanici.ogrenci?.adSoyad ?? kullanici.eposta} · {ROL[kullanici.rol]}
           </Typography>
+          {kullanici.rol !== 'BOLUM_BASKANI' && <BildirimZili rol={kullanici.rol} />}
           <Button color="inherit" onClick={cikis}>Çıkış</Button>
         </Toolbar>
       </AppBar>

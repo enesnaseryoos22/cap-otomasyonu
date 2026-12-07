@@ -1,5 +1,6 @@
 // Yüklenen dosyanın güvenlik kontrolü. Tarayıcının bildirdiği tür ve dosya uzantısına güvenilmez;
-// tür, dosyanın ilk baytlarından (magic number) belirlenir.
+// tür, dosyanın ilk baytlarından (magic number) belirlenir. Sırasıyla: boyut, zararlı içerik imzası,
+// tür, uzantı, dosyanın bütünlüğü (bozuk/yarım dosya) ve PDF içinde betik.
 
 // Boyut sınırı ve izinli türler kural ayarlarındadır (dosya.max_mb, dosya.izinli_turler).
 // Bu sabit yalnız teknik üst sınırdır: ayar bundan büyük girilemez, bellek korunur.
@@ -15,6 +16,21 @@ export const IMZALAR = [
 // İmzalı başvuru formlarında bulunmaz; bulunursa dosya reddedilir.
 const TEHLIKELI_PDF = [/\/JavaScript\b/, /\/JS\b/, /\/Launch\b/, /\/EmbeddedFile\b/, /\/RichMedia\b/, /\/XFA\b/];
 
+// Zararlı içerik imzaları. Bilinen tehditler için dosya içeriği taranır:
+// - EICAR: antivirüs programlarının ortak test dosyası (zararsızdır, tarama çalışıyor mu diye kullanılır)
+// - Windows çalıştırılabilir dosyasının (.exe) içine gömülü hali
+const ZARARLI_IMZALAR = [
+  { ad: 'EICAR test virüsü', desen: 'EICAR-STANDARD-ANTIVIRUS-TEST-FILE' },
+  { ad: 'çalıştırılabilir program', desen: 'This program cannot be run in DOS mode' },
+];
+
+// Dosyanın sonu: yarım kalmış (bozuk) dosyalarda bu işaret bulunmaz
+const SON_ISARETI = {
+  'application/pdf': (b) => b.subarray(-1024).includes('%%EOF'),
+  'image/png': (b) => b.subarray(-32).includes('IEND'),
+  'image/jpeg': (b) => b.subarray(-1024).includes(Buffer.from([0xff, 0xd9])),
+};
+
 export class DosyaHatasi extends Error {}
 
 export const turAdlari = (mimeler) => IMZALAR.filter((t) => mimeler.includes(t.mime)).map((t) => t.uzantilar[0].toUpperCase()).join(', ');
@@ -25,6 +41,9 @@ export function dosyaKontrolEt(dosya, { maxMb, izinliTurler }) {
   if (!dosya?.buffer?.length) throw new DosyaHatasi('Dosya seçin.');
   if (dosya.size > maxMb * 1024 * 1024) throw new DosyaHatasi(`Dosya en çok ${maxMb} MB olabilir.`);
 
+  const zararli = ZARARLI_IMZALAR.find((z) => dosya.buffer.includes(z.desen));
+  if (zararli) throw new DosyaHatasi(`Dosyada zararlı içerik bulundu (${zararli.ad}); dosya kabul edilmedi.`);
+
   const tur = IMZALAR.find((t) => t.imza.every((bayt, i) => dosya.buffer[i] === bayt));
   if (!tur || !izinliTurler.includes(tur.mime)) {
     throw new DosyaHatasi(`Yalnız şu türde dosya yüklenebilir: ${turAdlari(izinliTurler)}.`);
@@ -33,6 +52,10 @@ export function dosyaKontrolEt(dosya, { maxMb, izinliTurler }) {
   const uzanti = dosya.originalname.split('.').pop().toLowerCase();
   if (!tur.uzantilar.includes(uzanti)) {
     throw new DosyaHatasi('Dosya uzantısı içeriğiyle uyuşmuyor.');
+  }
+
+  if (!SON_ISARETI[tur.mime](dosya.buffer)) {
+    throw new DosyaHatasi('Dosya bozuk veya eksik yüklenmiş; dosyayı yeniden kaydedip tekrar yükleyin.');
   }
 
   if (tur.mime === 'application/pdf') {

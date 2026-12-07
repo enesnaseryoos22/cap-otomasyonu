@@ -9,7 +9,8 @@ import {
 //   const [islemAc, islemPenceresi] = useIslemDialog();
 //   islemAc({ baslik, aciklama, alanlar: [{ ad: 'gerekce', etiket: 'Gerekçe', tur: 'metin' }], gonder: async (d) => {...} });
 //   ... return <>{islemPenceresi}</>
-// Alan türleri: metin (çok satırlı), satir (tek satır), tarih, secim (secenekler: [{ deger, etiket }]), onay (işaret kutusu).
+// Alan türleri: metin (çok satırlı), satir (tek satır), tarih, secim (secenekler: [{ deger, etiket }]), onay (işaret kutusu),
+// dosya (tek dosya; değeri File ya da null).
 // gonder hata fırlatırsa mesaj pencerede gösterilir; başarılıysa pencere kapanır.
 export function useIslemDialog() {
   const [istek, setIstek] = useState(null);
@@ -20,14 +21,14 @@ export function useIslemDialog() {
 
 function IslemDialog({ istek, kapat }) {
   const { baslik, aciklama, alanlar = [], gonder, dugme = 'Kaydet', renk = 'primary' } = istek;
-  const [degerler, setDegerler] = useState(() => Object.fromEntries(alanlar.map((a) => [a.ad, a.baslangic ?? (a.tur === 'onay' ? false : '')])));
+  const [degerler, setDegerler] = useState(() => Object.fromEntries(alanlar.map((a) => [a.ad, a.baslangic ?? (a.tur === 'onay' ? false : a.tur === 'dosya' ? null : '')])));
   const [hata, setHata] = useState('');
   const [gonderiliyor, setGonderiliyor] = useState(false);
 
   async function kaydet(e) {
     e.preventDefault();
     setHata('');
-    const eksik = alanlar.find((a) => a.zorunlu !== false && a.tur !== 'onay' && !String(degerler[a.ad]).trim());
+    const eksik = alanlar.find((a) => a.zorunlu !== false && a.tur !== 'onay' && (a.tur === 'dosya' ? !degerler[a.ad] : !String(degerler[a.ad]).trim()));
     if (eksik) return setHata(`${eksik.etiket} boş bırakılamaz.`);
     setGonderiliyor(true);
     try {
@@ -57,6 +58,17 @@ function IslemDialog({ istek, kapat }) {
                   control={<Checkbox checked={degerler[a.ad]} onChange={(e) => degistir(a.ad, e.target.checked)} />}
                   label={a.etiket}
                 />
+              );
+            }
+            if (a.tur === 'dosya') {
+              return (
+                <Stack key={a.ad} direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+                  <Button variant="outlined" component="label">
+                    {a.etiket}
+                    <input hidden type="file" accept={a.kabul} onChange={(e) => degistir(a.ad, e.target.files[0] ?? null)} />
+                  </Button>
+                  <Typography variant="body2" color="text.secondary">{degerler[a.ad]?.name ?? a.yardim}</Typography>
+                </Stack>
               );
             }
             return (

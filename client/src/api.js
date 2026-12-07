@@ -22,3 +22,12 @@ export async function api(yol, { method = 'GET', govde } = {}) {
   }
   return veri;
 }
+
+// Dosyalı form gövdesi: boş alanlar gönderilmez
+export function formVerisi(degerler) {
+  const form = new FormData();
+  for (const [ad, deger] of Object.entries(degerler)) {
+    if (deger !== null && deger !== undefined && deger !== '') form.append(ad, deger);
+  }
+  return form;
+}

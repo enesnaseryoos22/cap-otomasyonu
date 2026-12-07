@@ -34,12 +34,24 @@ export const BELGE_TURU = {
 export const OGRENCI_BELGE_TURLERI = [
   'KABUL_VE_DERS_PROTOKOLU', 'DERS_KAYIT_FORMU', 'CAP_YDP_TRANSKRIPTI', 'ANADAL_TRANSKRIPTI', 'MUAFIYET_FORMU', 'EK_BELGE',
 ];
+// Koordinatörün öğrenci kartına yüklediği türler (onaylı başlar)
+export const KOORDINATOR_BELGE_TURLERI = ['YONETIM_KURULU_YAZISI', 'RESMI_YAZI', 'EK_BELGE'];
+// Ek belge talebinde istenebilecek türler (döneme bağlı olmayan öğrenci belgeleri)
+export const TALEP_BELGE_TURLERI = ['KABUL_VE_DERS_PROTOKOLU', 'DERS_KAYIT_FORMU', 'MUAFIYET_FORMU', 'EK_BELGE'];
 // Döneme bağlı belgeler (dönem seçilir)
 export const DONEMLI_BELGELER = ['CAP_YDP_TRANSKRIPTI', 'ANADAL_TRANSKRIPTI'];
 
 // Kaydın nereden geldiği
 export const KAYNAK = {
   OGRENCI: 'Öğrenci', KOORDINATOR: 'Koordinatör', GECMIS_AKTARIM: 'Geçmiş aktarım', CSV_AKTARIM: 'CSV aktarımı',
+};
+
+export const BELGE_TALEBI_DURUMU = {
+  BEKLIYOR: { etiket: 'Öğrenci yanıtı bekleniyor', renk: 'warning' },
+  YUKLENDI: { etiket: 'Yanıtlandı, inceleniyor', renk: 'info' },
+  ONAYLANDI: { etiket: 'Tamamlandı', renk: 'success' },
+  REDDEDILDI: { etiket: 'Reddedildi', renk: 'error' },
+  IPTAL: { etiket: 'İptal', renk: 'default' },
 };
 
 export const TALEP_DURUMU = {

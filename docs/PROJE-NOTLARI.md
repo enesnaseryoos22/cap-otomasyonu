@@ -28,8 +28,8 @@ Bir özellik bitince kutusu işaretlenir. Demo kapsamındakiler **[30 Ekim]** il
 **Koordinatör**
 - [x] Öğrenci ekler: öğrenci no, ad soyad, okul e-postası, ÇAP/YDP, kabul dönemi **[30 Ekim]**
 - [x] Belge ve kayıtları onaylar veya gerekçesiyle reddeder **[30 Ekim]**
-- [ ] Öğrenciden ek belge veya bilgi ister; istek ve yanıt izlenir
-- [ ] Öğrenci kartına öğrencinin göremediği özel not ekler
+- [x] Öğrenciden ek belge veya bilgi ister; istek ve yanıt izlenir
+- [x] Öğrenci kartına öğrencinin göremediği özel not ekler
 - [x] Kuralları ve sistem ayarlarını girer ve günceller
 - [x] Kaydı gerekçesiyle düzeltir veya iptal eder
 - [x] Mezuniyet, sertifika ve kayıt silme kararını verir
@@ -39,7 +39,7 @@ Bir özellik bitince kutusu işaretlenir. Demo kapsamındakiler **[30 Ekim]** il
 - [x] Alacağı dersleri katalogdan seçer veya kodla arar. Serbest metin girilemez; katalog dışı ders için talep gönderir **[30 Ekim]**
 - [x] Her dönem aldığı dersleri girer
 - [x] Dönem sonunda notlarını girer ve transkript yükler. Transkript yüklenmeden notlar onaya gönderilemez
-- [ ] Koordinatörle mesajlaşır
+- [x] Koordinatörle mesajlaşır
 - [x] Kendi durumunu görür: geçtiği ve kalan dersler, onay bekleyen işlemler **[30 Ekim]**
 
 **Onay ve ders takibi**
@@ -51,8 +51,8 @@ Bir özellik bitince kutusu işaretlenir. Demo kapsamındakiler **[30 Ekim]** il
 
 **Belgeler, mesajlar, denetim**
 - [x] Belge arşivinde tür ve durum (bekliyor, onaylandı, reddedildi) tutulur. Eski sürümler kalır; öğrenci belge silemez **[30 Ekim]**
-- [ ] Dosya kontrolü: tür, boyut, bozuk veya zararlı dosya. Öğrenci yalnız kendi kartına yükler ve yalnız kendi belgelerini görür **[30 Ekim]**
-- [ ] Mesajlar kalıcıdır, ek alır ve bildirim gönderir
+- [x] Dosya kontrolü: tür, boyut, bozuk veya zararlı dosya. Öğrenci yalnız kendi kartına yükler ve yalnız kendi belgelerini görür **[30 Ekim]**
+- [x] Mesajlar kalıcıdır, ek alır ve bildirim gönderir (uygulama içi bildirim; e-posta sunucusu tanımlı olmadığından e-posta gönderilmez)
 - [x] İşlem kaydı tutulur: kim, ne zaman, ne, eski ve yeni değer. Değiştirilemez; bölüm başkanı görebilir **[30 Ekim: temel hali]**
 - [x] Hiçbir veri fiziksel olarak silinmez ("iptal")
 

@@ -9,6 +9,7 @@ import ProtokolTablosu from './ProtokolTablosu.jsx';
 import AkademikDurum from './AkademikDurum.jsx';
 import UyariListesi from './UyariListesi.jsx';
 import Kararlar from './Kararlar.jsx';
+import BelgeTalepleri from './BelgeTalepleri.jsx';
 import { useIslemDialog } from './IslemDialog.jsx';
 import { api } from '../api.js';
 import { kararVer } from '../planKarari.js';
@@ -120,6 +121,7 @@ export default function OgrenciKarti({ kart, rol, yenile, ustDugme, belgeDugmesi
 
       <AkademikDurum kart={kart} koordinator={koordinator} donemler={secenekler.donemler} islemAc={islemAc} yenile={yenile} />
       <Kararlar kart={kart} koordinator={koordinator} islemAc={islemAc} yenile={yenile} />
+      <BelgeTalepleri kart={kart} rol={rol} islemAc={islemAc} yenile={yenile} />
 
       <TableContainer component={Paper} sx={{ mt: 3 }}>
         <Box sx={{ display: 'flex', alignItems: 'center', p: 2 }}>
@@ -150,7 +152,10 @@ export default function OgrenciKarti({ kart, rol, yenile, ustDugme, belgeDugmesi
                       <Link href={`/api/belgeler/${b.id}/dosya`}>{b.orijinalAd}</Link> ({boyutYaz(b.boyut)})
                     </TableCell>
                     <TableCell>{b.surumNo}</TableCell>
-                    <TableCell>{new Date(b.olusturma).toLocaleString('tr-TR')}</TableCell>
+                    <TableCell>
+                      {new Date(b.olusturma).toLocaleString('tr-TR')}
+                      {b.kaynak === 'KOORDINATOR' && <Typography variant="caption" sx={{ display: 'block' }}>Koordinatör yükledi</Typography>}
+                    </TableCell>
                     <TableCell>
                       <Chip size="small" label={ONAY_DURUMU[b.onayDurumu].etiket} color={ONAY_DURUMU[b.onayDurumu].renk} />
                       {b.redGerekcesi && <Typography variant="caption" sx={{ display: 'block' }}>{b.redGerekcesi}</Typography>}

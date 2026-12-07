@@ -4,6 +4,9 @@ import { Alert, Button, LinearProgress } from '@mui/material';
 import AnaDuzen from '../components/AnaDuzen.jsx';
 import OgrenciKarti from '../components/OgrenciKarti.jsx';
 import KatalogDialog from '../components/KatalogDialog.jsx';
+import BelgeYukleDialog from '../components/BelgeYukleDialog.jsx';
+import Mesajlar from '../components/Mesajlar.jsx';
+import KoordinatorNotlari from '../components/KoordinatorNotlari.jsx';
 import { useIslemDialog } from '../components/IslemDialog.jsx';
 import { useOturum } from '../auth/Oturum.jsx';
 import { api } from '../api.js';
@@ -16,6 +19,7 @@ export default function KartSayfasi() {
   const [kart, setKart] = useState(null);
   const [hata, setHata] = useState('');
   const [katalogAcik, setKatalogAcik] = useState(false);
+  const [belgeAcik, setBelgeAcik] = useState(false);
   const [islemAc, islemPenceresi] = useIslemDialog();
   const koordinator = kullanici.rol === 'KOORDINATOR';
 
@@ -51,12 +55,18 @@ export default function KartSayfasi() {
         rol={kullanici.rol}
         yenile={yukle}
         ustDugme={koordinator && <Button variant="contained" onClick={() => setKatalogAcik(true)}>Ders Ekle</Button>}
+        belgeDugmesi={koordinator && <Button variant="contained" onClick={() => setBelgeAcik(true)}>Belge Yükle</Button>}
       />
+      {koordinator && <KoordinatorNotlari ogrenciId={kart.id} islemAc={islemAc} />}
+      <Mesajlar rol={kullanici.rol} ogrenciId={kart.id} />
       {koordinator && (
         <KatalogDialog
           acik={katalogAcik} kapat={() => setKatalogAcik(false)} sec={dersEkle} plandakiKodlar={plandakiKodlar}
           baslik={`Ders ekle: ${kart.adSoyad}`}
         />
+      )}
+      {koordinator && (
+        <BelgeYukleDialog acik={belgeAcik} kapat={() => setBelgeAcik(false)} ogrenciId={kart.id} yuklendi={() => { setBelgeAcik(false); yukle(); }} />
       )}
       {islemPenceresi}
     </AnaDuzen>

@@ -87,11 +87,21 @@ export async function kartGetir(ogrenciId) {
         },
       },
       // Belge arşivi: tüm sürümler (eski sürümler silinmez)
+      // (mesaj ekleri yazışmada görünür, burada değil)
       belgeler: {
+        where: { tur: { not: 'MESAJ_EKI' } },
         orderBy: [{ tur: 'asc' }, { surumNo: 'desc' }],
         select: {
           id: true, tur: true, orijinalAd: true, boyut: true, surumNo: true, donem: DONEM,
-          onayDurumu: true, redGerekcesi: true, olusturma: true,
+          onayDurumu: true, redGerekcesi: true, olusturma: true, kaynak: true, belgeTalebiId: true,
+        },
+      },
+      // Koordinatörün istediği ek belge veya bilgiler
+      belgeTalepleri: {
+        orderBy: { olusturma: 'desc' },
+        select: {
+          id: true, aciklama: true, belgeTuru: true, sonTarih: true, durum: true, yanit: true, kapanis: true, olusturma: true,
+          belgeler: { orderBy: { surumNo: 'desc' }, select: { id: true, orijinalAd: true, surumNo: true, onayDurumu: true, redGerekcesi: true } },
         },
       },
     },

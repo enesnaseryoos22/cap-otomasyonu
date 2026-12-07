@@ -3,12 +3,14 @@ import {
   Alert, Button, Dialog, DialogActions, DialogContent, DialogTitle, MenuItem, Stack, TextField, Typography,
 } from '@mui/material';
 import { api } from '../api.js';
-import { BELGE_TURU, DONEMLI_BELGELER, OGRENCI_BELGE_TURLERI, donemAdi } from '../etiketler.js';
+import { BELGE_TURU, DONEMLI_BELGELER, KOORDINATOR_BELGE_TURLERI, OGRENCI_BELGE_TURLERI, donemAdi } from '../etiketler.js';
 
-// Öğrencinin belge yüklediği pencere. Asıl tür ve güvenlik kontrolü sunucudadır.
-// Transkriptlerde hangi döneme ait olduğu seçilir.
-export default function BelgeYukleDialog({ acik, kapat, yuklendi }) {
-  const [tur, setTur] = useState('KABUL_VE_DERS_PROTOKOLU');
+// Belge yükleme penceresi. Asıl tür ve güvenlik kontrolü sunucudadır.
+// Öğrenci kendi kartına yükler (onay bekler); transkriptlerde hangi döneme ait olduğu seçilir.
+// Koordinatör kullanımı: ogrenciId verilir; belge öğrencinin kartına onaylı olarak eklenir.
+export default function BelgeYukleDialog({ acik, kapat, yuklendi, ogrenciId }) {
+  const turler = ogrenciId ? KOORDINATOR_BELGE_TURLERI : OGRENCI_BELGE_TURLERI;
+  const [tur, setTur] = useState(turler[0]);
   const [donemler, setDonemler] = useState([]);
   const [donemId, setDonemId] = useState('');
   const [kurallar, setKurallar] = useState(null); // dosya boyutu ve türü (kural ayarlarından)
@@ -34,7 +36,7 @@ export default function BelgeYukleDialog({ acik, kapat, yuklendi }) {
     form.append('dosya', dosya);
     setGonderiliyor(true);
     try {
-      await api('/belgeler', { method: 'POST', govde: form });
+      await api(ogrenciId ? `/ogrenciler/${ogrenciId}/belgeler` : '/belgeler', { method: 'POST', govde: form });
       setDosya(null);
       yuklendi();
     } catch (err) {
@@ -51,7 +53,7 @@ export default function BelgeYukleDialog({ acik, kapat, yuklendi }) {
         <Stack component="form" id="belge-yukle" onSubmit={gonder} spacing={2} sx={{ mt: 1 }}>
           {hata && <Alert severity="error">{hata}</Alert>}
           <TextField select label="Belge türü" value={tur} onChange={(e) => setTur(e.target.value)}>
-            {OGRENCI_BELGE_TURLERI.map((t) => <MenuItem key={t} value={t}>{BELGE_TURU[t]}</MenuItem>)}
+            {turler.map((t) => <MenuItem key={t} value={t}>{BELGE_TURU[t]}</MenuItem>)}
           </TextField>
           {donemli && (
             <TextField select label="Dönem" value={donemId} onChange={(e) => setDonemId(e.target.value)}>
@@ -64,7 +66,8 @@ export default function BelgeYukleDialog({ acik, kapat, yuklendi }) {
           </Button>
           {dosya && <Typography variant="body2">Seçilen: {dosya.name}</Typography>}
           <Alert severity="info">
-            {kurallar && `${kurallar.turler}; en çok ${kurallar.maxMb} MB. `}Belge koordinatör onaylayana kadar "Onay bekliyor" durumunda kalır.
+            {kurallar && `${kurallar.turler}; en çok ${kurallar.maxMb} MB. `}
+            {ogrenciId ? 'Koordinatörün yüklediği belge onaylı olarak kaydedilir; öğrenci kartında görür.' : 'Belge koordinatör onaylayana kadar "Onay bekliyor" durumunda kalır.'}
             Yüklenen belgeler silinemez; düzeltme için yeni sürüm yüklenir.
             {tur === 'CAP_YDP_TRANSKRIPTI' && ' Dönem sonu notları, o dönemin ÇAP/YDP transkripti yüklenmeden onaya gönderilemez.'}
           </Alert>

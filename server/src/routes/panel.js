@@ -15,7 +15,7 @@ router.get('/panel', async (req, res) => {
     prisma.ogrenci.count({ where: { programTuru: 'CAP' } }),
     prisma.ogrenci.count({ where: { programTuru: 'YDP' } }),
     prisma.planDersi.count(bekliyor),
-    prisma.belge.count(bekliyor),
+    prisma.belge.count({ where: { onayDurumu: 'ONAY_BEKLIYOR', tur: { not: 'MESAJ_EKI' } } }), // mesaj ekleri onaya düşmez
     prisma.dersDenemesi.count(bekliyor),
     prisma.notGirisi.count(bekliyor),
     prisma.katalogDisiDersTalebi.count({ where: { durum: 'BEKLIYOR' } }),
