@@ -5,15 +5,17 @@ import { z } from 'zod';
 import { prisma } from '../lib/prisma.js';
 import { islemKaydet } from '../lib/islemKaydi.js';
 import { girisGerekli, rolGerekli } from '../middleware/kimlik.js';
-import { dosyaKontrolEt, DosyaHatasi, MAKS_BOYUT } from '../lib/dosyaKontrolu.js';
+import { dosyaKontrolEt, DosyaHatasi, IMZALAR, TEKNIK_UST_SINIR_MB, turAdlari } from '../lib/dosyaKontrolu.js';
+import { dosyaKurallari } from '../lib/kuralAyarlari.js';
 
 const router = Router();
 router.use(girisGerekli);
 
 // Dosya belleğe alınır (diske yazılmaz), kontrol edilir, sonra veritabanına yazılır.
+// Asıl boyut sınırı ayardadır (dosya.max_mb); buradaki yalnız teknik üst sınırdır.
 const yukleyici = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: MAKS_BOYUT, files: 1, fields: 5 },
+  limits: { fileSize: TEKNIK_UST_SINIR_MB * 1024 * 1024, files: 1, fields: 5 },
   defParamCharset: 'utf8', // Türkçe dosya adları
 });
 
@@ -25,12 +27,25 @@ const OGRENCI_BELGE_TURLERI = [
 const DONEMLI_TURLER = ['CAP_YDP_TRANSKRIPTI', 'ANADAL_TRANSKRIPTI'];
 
 function tekDosya(req, res, next) {
-  yukleyici.single('dosya')(req, res, (err) => {
-    if (err?.code === 'LIMIT_FILE_SIZE') return res.status(413).json({ hata: 'Dosya en çok 5 MB olabilir.' });
+  yukleyici.single('dosya')(req, res, async (err) => {
+    try {
+      req.dosyaKurallari = await dosyaKurallari();
+    } catch (e) {
+      return next(e);
+    }
+    const sinir = `Dosya en çok ${req.dosyaKurallari.maxMb} MB olabilir.`;
+    if (err?.code === 'LIMIT_FILE_SIZE') return res.status(413).json({ hata: sinir });
     if (err) return res.status(400).json({ hata: 'Dosya okunamadı.' });
+    if (req.file && req.file.size > req.dosyaKurallari.maxMb * 1024 * 1024) return res.status(413).json({ hata: sinir });
     next();
   });
 }
+
+// Arayüzde gösterilen dosya kuralları (yükleme penceresindeki açıklama)
+router.get('/dosya-kurallari', async (req, res) => {
+  const { maxMb, izinliTurler } = await dosyaKurallari();
+  res.json({ maxMb, turler: turAdlari(izinliTurler), uzantilar: IMZALAR.filter((t) => izinliTurler.includes(t.mime)).flatMap((t) => t.uzantilar) });
+});
 
 // Öğrenci belge yükler; belge koordinatör onaylayana kadar "onay bekliyor" kalır.
 // Aynı türde yeni yükleme yeni sürümdür; eski sürüm silinmez.
@@ -48,7 +63,7 @@ router.post('/belgeler', rolGerekli('OGRENCI'), tekDosya, async (req, res, next)
 
   let kontrol;
   try {
-    kontrol = dosyaKontrolEt(req.file);
+    kontrol = dosyaKontrolEt(req.file, req.dosyaKurallari);
   } catch (e) {
     if (e instanceof DosyaHatasi) {
       await islemKaydet({

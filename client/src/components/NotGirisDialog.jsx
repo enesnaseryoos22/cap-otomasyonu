@@ -105,7 +105,7 @@ export default function NotGirisDialog({ acik, kapat, kart, yenile }) {
                   <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ alignItems: 'center' }}>
                     <Button variant="outlined" component="label">
                       Transkript Seç
-                      <input hidden type="file" accept=".pdf,.png,.jpg,.jpeg" onChange={(e) => setDosya(e.target.files[0] ?? null)} />
+                      <input hidden type="file" onChange={(e) => setDosya(e.target.files[0] ?? null)} />
                     </Button>
                     {dosya && <Typography variant="body2">{dosya.name}</Typography>}
                     <Button variant="contained" onClick={transkriptYukle} disabled={gonderiliyor}>Transkripti Yükle</Button>

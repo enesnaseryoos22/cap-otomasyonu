@@ -56,3 +56,15 @@ export const boyutYaz = (bayt) => (bayt < 1024 * 1024 ? `${Math.ceil(bayt / 1024
 export const donemAdi = (d) => (d ? `${d.akademikYil} ${DONEM[d.tur]}` : '');
 export const donemSecenekleri = (donemler) => donemler.map((d) => ({ deger: d.id, etiket: donemAdi(d) }));
 export const tarihYaz = (t) => (t ? new Date(t).toLocaleDateString('tr-TR') : '');
+
+// Kural ayarı değerini okunur metne çevirir (yeni sürüm penceresinde de aynı biçimde girilir)
+export function ayarDegeriYaz(deger) {
+  const sayi = (n) => n.toLocaleString('tr-TR');
+  if (typeof deger === 'number') return sayi(deger);
+  if (Array.isArray(deger)) return deger.join(', ');
+  // Harf katsayıları: veritabanı anahtar sırasını korumaz, büyükten küçüğe sıralanır
+  if (deger && typeof deger === 'object') {
+    return Object.entries(deger).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k}=${sayi(v)}`).join('; ');
+  }
+  return String(deger ?? '');
+}

@@ -1,9 +1,11 @@
 // Yüklenen dosyanın güvenlik kontrolü. Tarayıcının bildirdiği tür ve dosya uzantısına güvenilmez;
 // tür, dosyanın ilk baytlarından (magic number) belirlenir.
 
-export const MAKS_BOYUT = 5 * 1024 * 1024; // 5 MB
+// Boyut sınırı ve izinli türler kural ayarlarındadır (dosya.max_mb, dosya.izinli_turler).
+// Bu sabit yalnız teknik üst sınırdır: ayar bundan büyük girilemez, bellek korunur.
+export const TEKNIK_UST_SINIR_MB = 20;
 
-const IMZALAR = [
+export const IMZALAR = [
   { mime: 'application/pdf', uzantilar: ['pdf'], imza: [0x25, 0x50, 0x44, 0x46, 0x2d] }, // %PDF-
   { mime: 'image/png', uzantilar: ['png'], imza: [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a] },
   { mime: 'image/jpeg', uzantilar: ['jpg', 'jpeg'], imza: [0xff, 0xd8, 0xff] },
@@ -15,13 +17,18 @@ const TEHLIKELI_PDF = [/\/JavaScript\b/, /\/JS\b/, /\/Launch\b/, /\/EmbeddedFile
 
 export class DosyaHatasi extends Error {}
 
+export const turAdlari = (mimeler) => IMZALAR.filter((t) => mimeler.includes(t.mime)).map((t) => t.uzantilar[0].toUpperCase()).join(', ');
+
 // Geçerliyse { mime, guvenliAd } döner, değilse DosyaHatasi fırlatır.
-export function dosyaKontrolEt(dosya) {
+// kurallar: { maxMb, izinliTurler } (kural ayarlarından)
+export function dosyaKontrolEt(dosya, { maxMb, izinliTurler }) {
   if (!dosya?.buffer?.length) throw new DosyaHatasi('Dosya seçin.');
-  if (dosya.size > MAKS_BOYUT) throw new DosyaHatasi('Dosya en çok 5 MB olabilir.');
+  if (dosya.size > maxMb * 1024 * 1024) throw new DosyaHatasi(`Dosya en çok ${maxMb} MB olabilir.`);
 
   const tur = IMZALAR.find((t) => t.imza.every((bayt, i) => dosya.buffer[i] === bayt));
-  if (!tur) throw new DosyaHatasi('Yalnız PDF, PNG veya JPEG dosyası yüklenebilir.');
+  if (!tur || !izinliTurler.includes(tur.mime)) {
+    throw new DosyaHatasi(`Yalnız şu türde dosya yüklenebilir: ${turAdlari(izinliTurler)}.`);
+  }
 
   const uzanti = dosya.originalname.split('.').pop().toLowerCase();
   if (!tur.uzantilar.includes(uzanti)) {

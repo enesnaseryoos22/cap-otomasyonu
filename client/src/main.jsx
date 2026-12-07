@@ -8,6 +8,7 @@ import YonetimPaneli from './pages/YonetimPaneli.jsx';
 import OgrenciPaneli from './pages/OgrenciPaneli.jsx';
 import KartSayfasi from './pages/KartSayfasi.jsx';
 import KatalogSayfasi from './pages/KatalogSayfasi.jsx';
+import KuralAyarlariSayfasi from './pages/KuralAyarlariSayfasi.jsx';
 
 const tema = createTheme({ palette: { primary: { main: '#1a3d6d' } } });
 
@@ -33,6 +34,9 @@ createRoot(document.getElementById('root')).render(
             } />
             <Route path="/katalog" element={
               <RolKorumasi rol={['KOORDINATOR', 'BOLUM_BASKANI']}><KatalogSayfasi /></RolKorumasi>
+            } />
+            <Route path="/kurallar" element={
+              <RolKorumasi rol={['KOORDINATOR', 'BOLUM_BASKANI']}><KuralAyarlariSayfasi /></RolKorumasi>
             } />
             <Route path="*" element={<Navigate to="/giris" replace />} />
           </Routes>

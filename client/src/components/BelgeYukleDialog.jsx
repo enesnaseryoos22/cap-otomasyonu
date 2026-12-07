@@ -11,13 +11,16 @@ export default function BelgeYukleDialog({ acik, kapat, yuklendi }) {
   const [tur, setTur] = useState('KABUL_VE_DERS_PROTOKOLU');
   const [donemler, setDonemler] = useState([]);
   const [donemId, setDonemId] = useState('');
+  const [kurallar, setKurallar] = useState(null); // dosya boyutu ve türü (kural ayarlarından)
   const [dosya, setDosya] = useState(null);
   const [hata, setHata] = useState('');
   const [gonderiliyor, setGonderiliyor] = useState(false);
   const donemli = DONEMLI_BELGELER.includes(tur);
 
   useEffect(() => {
-    if (acik) api('/donemler').then((v) => setDonemler(v.donemler)).catch((e) => setHata(e.message));
+    if (!acik) return;
+    api('/donemler').then((v) => setDonemler(v.donemler)).catch((e) => setHata(e.message));
+    api('/dosya-kurallari').then(setKurallar).catch((e) => setHata(e.message));
   }, [acik]);
 
   async function gonder(e) {
@@ -57,11 +60,11 @@ export default function BelgeYukleDialog({ acik, kapat, yuklendi }) {
           )}
           <Button variant="outlined" component="label">
             Dosya Seç
-            <input hidden type="file" accept=".pdf,.png,.jpg,.jpeg" onChange={(e) => setDosya(e.target.files[0] ?? null)} />
+            <input hidden type="file" accept={kurallar?.uzantilar.map((u) => `.${u}`).join(',')} onChange={(e) => setDosya(e.target.files[0] ?? null)} />
           </Button>
           {dosya && <Typography variant="body2">Seçilen: {dosya.name}</Typography>}
           <Alert severity="info">
-            PDF, PNG veya JPEG; en çok 5 MB. Belge koordinatör onaylayana kadar "Onay bekliyor" durumunda kalır.
+            {kurallar && `${kurallar.turler}; en çok ${kurallar.maxMb} MB. `}Belge koordinatör onaylayana kadar "Onay bekliyor" durumunda kalır.
             Yüklenen belgeler silinemez; düzeltme için yeni sürüm yüklenir.
             {tur === 'CAP_YDP_TRANSKRIPTI' && ' Dönem sonu notları, o dönemin ÇAP/YDP transkripti yüklenmeden onaya gönderilemez.'}
           </Alert>

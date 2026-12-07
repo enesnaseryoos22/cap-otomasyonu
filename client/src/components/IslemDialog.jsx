@@ -9,7 +9,7 @@ import {
 //   const [islemAc, islemPenceresi] = useIslemDialog();
 //   islemAc({ baslik, aciklama, alanlar: [{ ad: 'gerekce', etiket: 'Gerekçe', tur: 'metin' }], gonder: async (d) => {...} });
 //   ... return <>{islemPenceresi}</>
-// Alan türleri: metin (çok satırlı), satir (tek satır), secim (secenekler: [{ deger, etiket }]), onay (işaret kutusu).
+// Alan türleri: metin (çok satırlı), satir (tek satır), tarih, secim (secenekler: [{ deger, etiket }]), onay (işaret kutusu).
 // gonder hata fırlatırsa mesaj pencerede gösterilir; başarılıysa pencere kapanır.
 export function useIslemDialog() {
   const [istek, setIstek] = useState(null);
@@ -64,6 +64,8 @@ function IslemDialog({ istek, kapat }) {
                 key={a.ad}
                 label={a.etiket}
                 select={a.tur === 'secim'}
+                type={a.tur === 'tarih' ? 'date' : undefined}
+                slotProps={a.tur === 'tarih' ? { inputLabel: { shrink: true }, htmlInput: { min: a.min } } : undefined}
                 multiline={a.tur === 'metin'}
                 minRows={a.tur === 'metin' ? 2 : undefined}
                 value={degerler[a.ad]}

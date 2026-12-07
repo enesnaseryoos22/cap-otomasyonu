@@ -25,3 +25,9 @@ export async function notSonucu(harfNotu, db = prisma) {
   if (!(harfNotu in katsayilar)) return null;
   return basarisiz.includes(harfNotu) ? 'KALDI' : 'GECTI';
 }
+
+// Dosya yükleme kuralları (boyut ve tür), ayarlardan
+export async function dosyaKurallari(db = prisma) {
+  const [maxMb, izinliTurler] = await Promise.all([ayar('dosya.max_mb', new Date(), db), ayar('dosya.izinli_turler', new Date(), db)]);
+  return { maxMb, izinliTurler };
+}

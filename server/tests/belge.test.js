@@ -55,9 +55,12 @@ describe('Dosya güvenlik kontrolü', () => {
     expect(yanit.body.hata).toMatch(/betik/);
   });
 
-  it('5 MB üstü dosya reddedilir', async () => {
-    const buyuk = Buffer.concat([PDF, Buffer.alloc(5 * 1024 * 1024)]);
-    expect((await yukle(ogrenci, buyuk, 'form.pdf')).status).toBe(413);
+  it('ayardaki sınırdan (dosya.max_mb) büyük dosya reddedilir', async () => {
+    const { maxMb } = (await ogrenci.ajan.get('/api/dosya-kurallari')).body;
+    const buyuk = Buffer.concat([PDF, Buffer.alloc(maxMb * 1024 * 1024)]);
+    const yanit = await yukle(ogrenci, buyuk, 'form.pdf');
+    expect(yanit.status).toBe(413);
+    expect(yanit.body.hata).toBe(`Dosya en çok ${maxMb} MB olabilir.`);
   });
 });
 
