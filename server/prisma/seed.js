@@ -4,6 +4,7 @@ import 'dotenv/config';
 import { readFileSync } from 'node:fs';
 import argon2 from 'argon2';
 import { PrismaClient } from '@prisma/client';
+import { sifreSorunu } from '../src/lib/sifreKurali.js';
 
 const prisma = new PrismaClient();
 
@@ -81,6 +82,15 @@ async function ayarlariTamamla(koordinatorId) {
   }
 }
 
+// Deneme hesaplarının şifresi .env'deki DEMO_SIFRE'dir. Depo herkese açık olduğu için kodda şifre yoktur.
+async function demoSifreOzeti() {
+  const sifre = process.env.DEMO_SIFRE;
+  if (!sifre) throw new Error('DEMO_SIFRE tanımlı değil (.env).');
+  const sorun = sifreSorunu(sifre);
+  if (sorun) throw new Error(`DEMO_SIFRE şifre kurallarına uymuyor: ${sorun}`);
+  return argon2.hash(sifre);
+}
+
 // Yan dalı tamamlamış ve anadaldan mezun olmuş YDP öğrencisi (sertifika uyarısı ve kararı için).
 // Öğrenci yoksa eklenir; mevcut veritabanında da (canlı ortam dahil) çalışır.
 async function yandalMezunuEkle(koordinatorId) {
@@ -93,7 +103,7 @@ async function yandalMezunuEkle(koordinatorId) {
   };
   const mak = await prisma.bolum.findUniqueOrThrow({ where: { kod: 'MAK' } });
   const hesap = await prisma.kullanici.create({
-    data: { eposta: 'ogrenci5@ornek.edu.tr', rol: 'OGRENCI', sifreHash: await argon2.hash(process.env.DEMO_SIFRE || 'Demo.2026!') },
+    data: { eposta: 'ogrenci5@ornek.edu.tr', rol: 'OGRENCI', sifreHash: await demoSifreOzeti() },
   });
   const elif = await prisma.ogrenci.create({
     data: {
@@ -151,7 +161,7 @@ async function main() {
   }
 
   // --- Kullanıcılar (3 rol) ---
-  const sifreHash = await argon2.hash(process.env.DEMO_SIFRE || 'Demo.2026!');
+  const sifreHash = await demoSifreOzeti();
   const kullanici = (eposta, rol) => prisma.kullanici.create({ data: { eposta, rol, sifreHash } });
 
   const koordinator = await kullanici('koordinator@ornek.edu.tr', 'KOORDINATOR');

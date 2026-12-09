@@ -9,7 +9,7 @@ Selçuk Üniversitesi Teknoloji Fakültesi Bilgisayar Mühendisliği Bölümü i
 
 ## Test hesapları
 
-Tüm veriler sentetiktir. Şifre: `Demo.2026!`
+Tüm veriler sentetiktir. Depo herkese açık olduğu için şifre burada yazılmaz; canlı uygulamanın şifresi teslim e-postasındadır. Yerel kurulumda şifre, `.env` dosyasındaki `DEMO_SIFRE` değeridir.
 
 | E-posta | Rol | Örnek durum |
 | --- | --- | --- |
@@ -63,7 +63,7 @@ Türkçe karakter içeren SQL'i Windows'ta `-c` ile değil, UTF-8 bir dosyadan (
 `server/.env.example` dosyasını `server/.env` olarak kopyalayın ve doldurun:
 - `DATABASE_URL` ve `DIRECT_URL`: 2. adımdaki veritabanının adresi (yerelde ikisi aynı)
 - `JWT_SECRET`: en az 32 karakterlik rastgele bir değer
-- `DEMO_SIFRE`: test hesaplarının şifresi
+- `DEMO_SIFRE`: test hesaplarının şifresi (zorunlu; şifre kurallarına uymalı: en az 10 karakter, harf ve rakam, yaygın olmayan)
 
 `.env` dosyası git'e eklenmez.
 
