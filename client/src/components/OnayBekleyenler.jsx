@@ -43,8 +43,8 @@ export default function OnayBekleyenler({ onaylayabilir = false, degisti = () =>
   );
   // Bir bölüm: başlık, sütun adları ve satırlar
   const bolum = (baslik, sutunlar, satirlar, aciklama) => satirlar.length > 0 && (
-    <Box sx={{ mb: 2 }}>
-      <Typography variant="subtitle1" sx={{ px: 2, pt: 1 }}>{baslik} ({satirlar.length})</Typography>
+    <Box sx={{ mb: 1 }}>
+      <Typography variant="subtitle2" sx={{ px: 2, pt: 1 }}>{baslik} ({satirlar.length})</Typography>
       {aciklama && <Typography variant="caption" color="text.secondary" sx={{ px: 2 }}>{aciklama}</Typography>}
       <Box sx={{ overflowX: 'auto' }}>
         <Table size="small" sx={{ minWidth: 560 }}>
@@ -63,36 +63,66 @@ export default function OnayBekleyenler({ onaylayabilir = false, degisti = () =>
   const { bekleyenler, denemeler, notlar, talepler } = kuyruk;
   const bos = !bekleyenler.length && !denemeler.length && !notlar.length && !talepler.length && !belgeler.length;
 
+  // Kayıtlar öğrenciye göre gruplanır: her öğrencinin bekleyen işleri kendi kutusunda görünür.
+  const ogrencisi = {
+    bekleyenler: (b) => b.ogrenci, denemeler: (d) => d.planDersi.ogrenci, notlar: (n) => n.deneme.planDersi.ogrenci,
+    belgeler: (b) => b.ogrenci, talepler: (t) => t.ogrenci,
+  };
+  const gruplar = new Map();
+  for (const [tur, liste] of Object.entries({ bekleyenler, denemeler, notlar, belgeler, talepler })) {
+    for (const kayit of liste) {
+      const o = ogrencisi[tur](kayit);
+      if (!gruplar.has(o.id)) gruplar.set(o.id, { ogrenci: o, bekleyenler: [], denemeler: [], notlar: [], belgeler: [], talepler: [] });
+      gruplar.get(o.id)[tur].push(kayit);
+    }
+  }
+
   return (
     <TableContainer component={Paper}>
       <Typography variant="h6" sx={{ p: 2 }}>Onay Bekleyenler</Typography>
       {hata && <Alert severity="error" sx={{ mx: 2, mb: 2 }} onClose={() => setHata('')}>{hata}</Alert>}
       {yuklendi && bos && <Alert severity="success" sx={{ m: 2 }}>Onay bekleyen kayıt yok.</Alert>}
 
-      {bolum('Ders seçimleri', ['Tarih', 'Öğrenci', 'Ders', 'AKTS'], bekleyenler.map((b) => (
+      {[...gruplar.values()].map((g) => (
+        <Box key={g.ogrenci.id} sx={{ mx: 2, mb: 2, border: 1, borderColor: 'divider', borderRadius: 2, overflow: 'hidden' }}>
+          <Typography variant="subtitle1" sx={{ px: 2, py: 1, bgcolor: 'grey.100', fontWeight: 600 }}>
+            {ogrenciBaglantisi(g.ogrenci)}
+            <Typography component="span" variant="body2" color="text.secondary">
+              {' · '}{g.bekleyenler.length + g.denemeler.length + g.notlar.length + g.belgeler.length + g.talepler.length} kayıt
+            </Typography>
+          </Typography>
+          {ogrenciBolumleri(g)}
+        </Box>
+      ))}
+      {islemPenceresi}
+    </TableContainer>
+  );
+
+  // Bir öğrencinin bekleyen işleri (öğrenci sütunu yok; başlıkta yazıyor)
+  function ogrenciBolumleri({ bekleyenler, denemeler, notlar, belgeler, talepler }) {
+    return (
+      <>
+      {bolum('Ders seçimleri', ['Tarih', 'Ders', 'AKTS'], bekleyenler.map((b) => (
         <TableRow key={b.id}>
           <TableCell>{tarihYaz(b.olusturma)}</TableCell>
-          <TableCell>{ogrenciBaglantisi(b.ogrenci)}</TableCell>
           <TableCell>{b.ders.kod} {b.ders.ad}</TableCell>
           <TableCell>{b.ders.akts}</TableCell>
           {dugmeler('/plan', b.id)}
         </TableRow>
       )))}
 
-      {bolum('Dönem ders kayıtları', ['Tarih', 'Öğrenci', 'Ders', 'Dönem'], denemeler.map((d) => (
+      {bolum('Dönem ders kayıtları', ['Tarih', 'Ders', 'Dönem'], denemeler.map((d) => (
         <TableRow key={d.id}>
           <TableCell>{tarihYaz(d.olusturma)}</TableCell>
-          <TableCell>{ogrenciBaglantisi(d.planDersi.ogrenci)}</TableCell>
           <TableCell>{d.planDersi.ders.kod} {d.planDersi.ders.ad}</TableCell>
           <TableCell>{donemAdi(d.alinanDonem)}</TableCell>
           {dugmeler('/denemeler', d.id)}
         </TableRow>
       )))}
 
-      {bolum('Dönem sonu notları', ['Tarih', 'Öğrenci', 'Ders', 'Dönem', 'Not', 'Transkript'], notlar.map((n) => (
+      {bolum('Dönem sonu notları', ['Tarih', 'Ders', 'Dönem', 'Not', 'Transkript'], notlar.map((n) => (
         <TableRow key={n.id}>
           <TableCell>{tarihYaz(n.olusturma)}</TableCell>
-          <TableCell>{ogrenciBaglantisi(n.deneme.planDersi.ogrenci)}</TableCell>
           <TableCell>{n.deneme.planDersi.ders.kod} {n.deneme.planDersi.ders.ad}</TableCell>
           <TableCell>{donemAdi(n.deneme.alinanDonem)}</TableCell>
           <TableCell><b>{n.harfNotu}</b></TableCell>
@@ -104,10 +134,9 @@ export default function OnayBekleyenler({ onaylayabilir = false, degisti = () =>
         </TableRow>
       )), 'Notu transkriptle karşılaştırıp onaylayın; onaylanan not ders denemesine yazılır.')}
 
-      {bolum('Belgeler', ['Tarih', 'Öğrenci', 'Belge', 'Dosya'], belgeler.map((b) => (
+      {bolum('Belgeler', ['Tarih', 'Belge', 'Dosya'], belgeler.map((b) => (
         <TableRow key={b.id}>
           <TableCell>{tarihYaz(b.olusturma)}</TableCell>
-          <TableCell>{ogrenciBaglantisi(b.ogrenci)}</TableCell>
           <TableCell>{BELGE_TURU[b.tur]} (sürüm {b.surumNo})</TableCell>
           <TableCell>
             <Link href={`/api/belgeler/${b.id}/dosya`}>{b.orijinalAd}</Link> ({boyutYaz(b.boyut)})
@@ -116,10 +145,9 @@ export default function OnayBekleyenler({ onaylayabilir = false, degisti = () =>
         </TableRow>
       )))}
 
-      {bolum('Katalog dışı ders talepleri', ['Tarih', 'Öğrenci', 'İstenen ders', 'Açıklama'], talepler.map((t) => (
+      {bolum('Katalog dışı ders talepleri', ['Tarih', 'İstenen ders', 'Açıklama'], talepler.map((t) => (
         <TableRow key={t.id}>
           <TableCell>{tarihYaz(t.olusturma)}</TableCell>
-          <TableCell>{ogrenciBaglantisi(t.ogrenci)}</TableCell>
           <TableCell>{t.dersKodu} {t.dersAdi}</TableCell>
           <TableCell>{t.aciklama}</TableCell>
           {onaylayabilir && (
@@ -127,7 +155,7 @@ export default function OnayBekleyenler({ onaylayabilir = false, degisti = () =>
           )}
         </TableRow>
       )))}
-      {islemPenceresi}
-    </TableContainer>
-  );
+      </>
+    );
+  }
 }
