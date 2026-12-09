@@ -141,6 +141,22 @@ describe('CSV ile geçmiş ders ve not aktarımı', () => {
     const ogrenci = await prisma.ogrenci.findUnique({ where: { ogrenciNo: no(2) } });
     expect(await prisma.planDersi.count({ where: { ogrenciId: ogrenci.id } })).toBe(0);
   });
+
+  it('şartlı geçer notu (DC) transkriptteki sonuçla girilir; sonuç yoksa satır hatadır; DD yönetmelikte yoktur', async () => {
+    const baslik = 'ogrenci_no,ders_kodu,donem,harf_notu,sonuc\n';
+    const eksik = await csv(koordinator, '/api/aktarim/dersler', `${baslik}${no(2)},3301353,2025-2026 Güz,DC,\n`);
+    expect(eksik.body.satirlar[0].durum).toBe('HATA');
+    expect(eksik.body.satirlar[0].mesaj).toMatch(/şartlı/);
+    const dd = await csv(koordinator, '/api/aktarim/dersler', `${baslik}${no(2)},3301353,2025-2026 Güz,DD,\n`);
+    expect(dd.body.satirlar[0].durum).toBe('HATA');
+
+    const dosya = `${baslik}${no(2)},3301353,2025-2026 Güz,DC,Geçti\n${no(2)},3301355,2025-2026 Güz,DC,kaldı\n`;
+    expect((await csv(koordinator, '/api/aktarim/dersler', dosya, true)).body.uygulandi).toBe(true);
+    const ogrenci = await prisma.ogrenci.findUnique({ where: { ogrenciNo: no(2) } });
+    const plan = await prisma.planDersi.findMany({ where: { ogrenciId: ogrenci.id }, include: { ders: true } });
+    expect(plan.find((p) => p.ders.kod === '3301353').durum).toBe('GECTI');
+    expect(plan.find((p) => p.ders.kod === '3301355').durum).toBe('KALDI');
+  });
 });
 
 describe('Kart üzerinden tek ders aktarımı', () => {

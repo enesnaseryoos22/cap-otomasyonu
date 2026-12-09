@@ -11,6 +11,7 @@ import {
 //   ... return <>{islemPenceresi}</>
 // Alan türleri: metin (çok satırlı), satir (tek satır), tarih, secim (secenekler: [{ deger, etiket }]), onay (işaret kutusu),
 // dosya (tek dosya; değeri File ya da null).
+// goster: (degerler) => boolean verilirse alan yalnız gerektiğinde görünür (ör. şartlı harf notunda sonuç); gizli alan gönderilmez.
 // gonder hata fırlatırsa mesaj pencerede gösterilir; başarılıysa pencere kapanır.
 export function useIslemDialog() {
   const [istek, setIstek] = useState(null);
@@ -24,15 +25,17 @@ function IslemDialog({ istek, kapat }) {
   const [degerler, setDegerler] = useState(() => Object.fromEntries(alanlar.map((a) => [a.ad, a.baslangic ?? (a.tur === 'onay' ? false : a.tur === 'dosya' ? null : '')])));
   const [hata, setHata] = useState('');
   const [gonderiliyor, setGonderiliyor] = useState(false);
+  const gorunen = alanlar.filter((a) => !a.goster || a.goster(degerler));
+  const degistir = (ad, deger) => setDegerler((d) => ({ ...d, [ad]: deger }));
 
   async function kaydet(e) {
     e.preventDefault();
     setHata('');
-    const eksik = alanlar.find((a) => a.zorunlu !== false && a.tur !== 'onay' && (a.tur === 'dosya' ? !degerler[a.ad] : !String(degerler[a.ad]).trim()));
+    const eksik = gorunen.find((a) => a.zorunlu !== false && a.tur !== 'onay' && (a.tur === 'dosya' ? !degerler[a.ad] : !String(degerler[a.ad]).trim()));
     if (eksik) return setHata(`${eksik.etiket} boş bırakılamaz.`);
     setGonderiliyor(true);
     try {
-      await gonder(degerler);
+      await gonder({ ...degerler, ...Object.fromEntries(alanlar.filter((a) => !gorunen.includes(a)).map((a) => [a.ad, undefined])) });
       kapat();
     } catch (err) {
       setHata(err.message);
@@ -41,7 +44,6 @@ function IslemDialog({ istek, kapat }) {
     }
   }
 
-  const degistir = (ad, deger) => setDegerler((d) => ({ ...d, [ad]: deger }));
 
   return (
     <Dialog open onClose={kapat} fullWidth maxWidth="sm">
@@ -50,7 +52,7 @@ function IslemDialog({ istek, kapat }) {
         <Stack component="form" id="islem-formu" onSubmit={kaydet} spacing={2} sx={{ mt: 1 }}>
           {aciklama && <Typography variant="body2" color="text.secondary">{aciklama}</Typography>}
           {hata && <Alert severity="error">{hata}</Alert>}
-          {alanlar.map((a) => {
+          {gorunen.map((a) => {
             if (a.tur === 'onay') {
               return (
                 <FormControlLabel

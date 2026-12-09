@@ -1,5 +1,5 @@
 import { islemKaydet } from '../lib/islemKaydi.js';
-import { notSonucu } from '../lib/kuralAyarlari.js';
+import { notSonucu, sartliHata } from '../lib/kuralAyarlari.js';
 import { planDurumunuGuncelle } from '../lib/dersDurumu.js';
 import { protokolSatiriSec } from '../routes/plan.js';
 
@@ -31,13 +31,15 @@ const onayli = (req) => ({ onayDurumu: 'ONAYLANDI', olusturanId: req.kullanici.i
 // Öğrencinin geçmişte aldığı bir dersi notuyla aktarır.
 // Ders planda yoksa plana eklenir; harfNotu 'MUAF' ise ders muaf sayılır (dönem gerekmez);
 // harfNotu boşsa ders o dönem alınmış ama notu henüz yok demektir.
+// Şartlı harf notunda (ör. DC) transkriptteki sonuç (sartliSonuc: GECTI / KALDI) da verilmelidir.
 // Aynı dersin aynı dönemi zaten girilmişse { atlandi: true } döner (dosya iki kez yüklenirse kayıt çoğalmaz).
-export async function gecmisDersAktar(tx, req, { ogrenci, ders, donem, harfNotu, kaynak }) {
+export async function gecmisDersAktar(tx, req, { ogrenci, ders, donem, harfNotu, sartliSonuc, kaynak }) {
   const muaf = harfNotu === 'MUAF';
   let notBilgisi = { harfNotu: null, sonuc: 'ALINDI' };
   if (harfNotu && !muaf) {
-    const sonuc = await notSonucu(harfNotu, tx);
+    const sonuc = await notSonucu(harfNotu, tx, sartliSonuc);
     if (!sonuc) throw new AktarimHatasi(`Harf notu tanımlı değil: ${harfNotu}.`);
+    if (sonuc === 'SARTLI') throw new AktarimHatasi(sartliHata(harfNotu));
     notBilgisi = { harfNotu, sonuc };
   }
   if (!muaf && !donem) throw new AktarimHatasi('Dönem yazın.');

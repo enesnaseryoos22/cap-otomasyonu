@@ -17,6 +17,8 @@ function csvOku(dosya) {
 // --- Kural ayarları (docs/PROJE-NOTLARI.md §3). Değerler yönergeden; koordinatör sonradan yeni sürüm ekler. ---
 const capYonergesi = new Date('2026-06-02T00:00:00+03:00');
 const ydpYonergesi = new Date('2023-10-26T00:00:00+03:00');
+const duzeltme = new Date('2026-12-09T00:00:00+03:00');
+const sinavYonetmeligi = 'SÜ Ön Lisans ve Lisans Eğitim-Öğretim ve Sınav Yön. (RG 07.05.2023)';
 const AYARLAR = [
     ['cap.anadal_gano_esik', 2.72, 'ÇAP: anadal GANO alt eşiği', 'ÇAP Yön. Md. 9/1-e, 8/1-c', capYonergesi],
     ['cap.anadal_gano_alt_sinir', 2.5, 'ÇAP: bir defaya mahsus düşülebilecek alt sınır', 'ÇAP Yön. Md. 9/1-e', capYonergesi],
@@ -40,6 +42,19 @@ const AYARLAR = [
     ['dosya.max_mb', 10, 'En büyük dosya boyutu (MB)', 'Tasarım kararı', capYonergesi],
     ['not.basarisiz_harfler', ['FD', 'FF', 'F', 'K'], 'Başarısız sayılan harf notları (diğerleri geçer)',
       'Selçuk Üniversitesi not sistemi sayfası; koordinatöre teyit ettirilecek', capYonergesi],
+    ['not.sartli_harfler', ['DC'], 'Şartlı geçer harf notları: dönem ortalaması (YANO) 2,50 ve üzerindeyse geçer, değilse kalır. Sonucu koordinatör transkripte bakarak seçer.',
+      sinavYonetmeligi, duzeltme],
+];
+
+// Sonradan eklenen yeni sürümler. Eski sürüm silinmez, geçmişte kalır.
+// 9 Aralık 2026: harf notları, Selçuk Üniversitesi Ön Lisans ve Lisans Eğitim-Öğretim ve Sınav Yönetmeliği'ne
+// (RG 07.05.2023) göre düzeltildi. Yönetmelikte DD ve FD yoktur; DC şartlı geçerdir (Md. 13/3-b, 15/1).
+const SURUMLER = [
+  ['not.harf_katsayilari', { AA: 4.0, BA: 3.5, BB: 3.0, CB: 2.5, CC: 2.0, DC: 1.5, FF: 0.0, F: 0.0, G: 0.0, K: 0.0 },
+    'Harf notu katsayıları (G ve K kredisiz dersler içindir, ortalamaya girmez)', `${sinavYonetmeligi} Md. 13/2`, duzeltme],
+  ['not.basarisiz_harfler', ['FF', 'F', 'K'], 'Başarısız sayılan harf notları (DC şartlıdır, ayrı ayardadır)', `${sinavYonetmeligi} Md. 13/3, 15/1`, duzeltme],
+  ['not.ortalamaya_girmeyen_harfler', ['G', 'K'], 'Ortalamaya girmeyen harfler: G (Geçer) ve K (Kalır), kredisiz dersler', `${sinavYonetmeligi} Md. 13/2-3`, duzeltme],
+  ['not.tekrar_gecerli_deneme', 'SON', 'Tekrarlanan derste ortalamaya giren deneme', `${sinavYonetmeligi} Md. 14/2`, duzeltme],
 ];
 
 // Eksik ayar anahtarlarını ekler. Mevcut veritabanında da (canlı ortam dahil) çalışır; var olan
@@ -52,6 +67,14 @@ async function ayarlariTamamla(koordinatorId) {
       data: { anahtar, deger, aciklama, dayanak, gecerlilikBaslangic, girenId: koordinatorId },
     });
     console.log(`Kural ayarı eklendi: ${anahtar}`);
+  }
+  for (const [anahtar, deger, aciklama, dayanak, gecerlilikBaslangic] of SURUMLER) {
+    const varMi = await prisma.kuralAyari.findUnique({ where: { anahtar_gecerlilikBaslangic: { anahtar, gecerlilikBaslangic } } });
+    if (varMi) continue;
+    await prisma.kuralAyari.create({
+      data: { anahtar, deger, aciklama, dayanak, gecerlilikBaslangic, girenId: koordinatorId },
+    });
+    console.log(`Kural ayarının yeni sürümü eklendi: ${anahtar}`);
   }
 }
 

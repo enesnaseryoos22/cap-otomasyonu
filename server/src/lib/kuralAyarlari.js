@@ -17,14 +17,20 @@ export async function ayar(anahtar, tarih = new Date(), db = prisma) {
 }
 
 // Harf notunun geçerli olup olmadığı ve sonucu (GECTI / KALDI) ayarlardan belirlenir.
-export async function notSonucu(harfNotu, db = prisma) {
-  const [katsayilar, basarisiz] = await Promise.all([
+// Geçersiz harfte null döner. Şartlı harflerde (ör. DC: dönem ortalamasına bağlı) sonucu koordinatör
+// transkripte bakarak seçer (sartliSonuc); seçilmemişse 'SARTLI' döner.
+export async function notSonucu(harfNotu, db = prisma, sartliSonuc) {
+  const [katsayilar, basarisiz, sartli] = await Promise.all([
     ayar('not.harf_katsayilari', new Date(), db),
     ayar('not.basarisiz_harfler', new Date(), db),
+    ayar('not.sartli_harfler', new Date(), db),
   ]);
   if (!(harfNotu in katsayilar)) return null;
+  if (sartli.includes(harfNotu)) return ['GECTI', 'KALDI'].includes(sartliSonuc) ? sartliSonuc : 'SARTLI';
   return basarisiz.includes(harfNotu) ? 'KALDI' : 'GECTI';
 }
+
+export const sartliHata = (harf) => `${harf} şartlı geçer notudur. Transkriptteki sonuca göre "Geçti" veya "Kaldı" seçin.`;
 
 // Dosya yükleme kuralları (boyut ve tür), ayarlardan
 export async function dosyaKurallari(db = prisma) {

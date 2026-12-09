@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { prisma } from '../lib/prisma.js';
 import { islemKaydet } from '../lib/islemKaydi.js';
 import { dogrula, gerekce, gerekceSemasi, hataVarsaGonder, kararSemasi, kimlik } from '../lib/istek.js';
-import { notSonucu } from '../lib/kuralAyarlari.js';
+import { ayar, notSonucu, sartliHata } from '../lib/kuralAyarlari.js';
 import { planDurumunuGuncelle } from '../lib/dersDurumu.js';
 import { girisGerekli, rolGerekli } from '../middleware/kimlik.js';
 import { kurallariCalistir } from '../services/kuralMotoru.js';
@@ -16,10 +16,18 @@ router.use(girisGerekli);
 
 const harfNotu = z.string({ required_error: 'Harf notu seçin.' }).trim().toUpperCase().regex(/^[A-Z]{1,3}$/, 'Harf notu seçin.');
 const donemYaz = (d) => `${d.akademikYil} ${d.tur}`;
+// Şartlı harf notunun (ör. DC) transkriptteki sonucu; koordinatör seçer
+const sartliSonuc = z.enum(['GECTI', 'KALDI'], { errorMap: () => ({ message: 'Geçti veya Kaldı seçin.' }) }).optional();
 
-// Formlardaki dönem listesi ve geçerli harf notları (tüm roller)
+// Not onayı: onaylarken şartlı harfin sonucu da seçilir
+const notKararSemasi = z.discriminatedUnion('karar', [
+  z.object({ karar: z.literal('ONAYLA'), sartliSonuc }),
+  z.object({ karar: z.literal('REDDET'), gerekce }),
+], { errorMap: () => ({ message: 'Karar seçin.' }) });
+
+// Formlardaki dönem listesi, geçerli harf notları ve şartlı harfler (tüm roller)
 router.get('/donemler', async (req, res) => {
-  const [donemler, katsayi] = await Promise.all([
+  const [donemler, katsayi, sartliHarfler] = await Promise.all([
     prisma.donem.findMany({
       orderBy: [{ akademikYil: 'desc' }, { tur: 'desc' }],
       select: { id: true, akademikYil: true, tur: true, baslangic: true, bitis: true },
@@ -28,15 +36,22 @@ router.get('/donemler', async (req, res) => {
       where: { anahtar: 'not.harf_katsayilari', gecerlilikBaslangic: { lte: new Date() } },
       orderBy: { gecerlilikBaslangic: 'desc' },
     }),
+    ayar('not.sartli_harfler'),
   ]);
-  res.json({ donemler, harfNotlari: Object.keys(katsayi?.deger ?? {}) });
+  // Harfler katsayıya göre büyükten küçüğe: AA, BA … DC, FF, F, G, K
+  const harfNotlari = Object.entries(katsayi?.deger ?? {})
+    .sort((a, b) => b[1] - a[1] || b[0].length - a[0].length || a[0].localeCompare(b[0]))
+    .map(([harf]) => harf);
+  res.json({ donemler, harfNotlari, sartliHarfler });
 });
 
 // Harf notundan deneme alanları: sonuç ayardan (geçer/kalır), geçtiği dönem alındığı dönemdir.
-async function notAlanlari(harf, donemId, tx) {
+// Hatalı harfte veya sonucu seçilmemiş şartlı harfte { hata } döner.
+async function notAlanlari(harf, donemId, tx, sartli) {
   if (!harf) return { harfNotu: null, sonuc: 'ALINDI', gecilenDonemId: null };
-  const sonuc = await notSonucu(harf, tx);
-  if (!sonuc) return null;
+  const sonuc = await notSonucu(harf, tx, sartli);
+  if (!sonuc) return { hata: 'Harf notu tanımlı değil (kural ayarlarındaki harf notlarına bakın).' };
+  if (sonuc === 'SARTLI') return { hata: sartliHata(harf) };
   return { harfNotu: harf, sonuc, gecilenDonemId: sonuc === 'GECTI' ? donemId : null };
 }
 
@@ -75,7 +90,7 @@ router.post('/denemeler', rolGerekli('OGRENCI'), async (req, res, next) => {
       return { deneme };
     });
     if (hataVarsaGonder(res, sonuc)) return;
-    await kurallariCalistir(req.params.id);
+    // Kurallar onaylı veriyle çalışır; bekleyen kayıt onaylanınca kontrol yapılır.
     res.status(201).json({ deneme: sonuc.deneme });
   } catch (e) {
     if (e.code === 'P2002') return res.status(409).json({ hata: 'Bu ders bu dönem için zaten girilmiş.' });
@@ -90,7 +105,7 @@ router.post('/denemeler', rolGerekli('OGRENCI'), async (req, res, next) => {
 router.post('/ogrenciler/:id/denemeler', rolGerekli('KOORDINATOR'), async (req, res, next) => {
   const veri = dogrula(z.object({
     planDersiId: kimlik('Ders'), donemId: kimlik('Dönem'),
-    harfNotu: harfNotu.nullable().optional(), gecmisAktarim: z.boolean().optional(),
+    harfNotu: harfNotu.nullable().optional(), sartliSonuc, gecmisAktarim: z.boolean().optional(),
   }), req, res);
   if (!veri) return;
   try {
@@ -101,8 +116,8 @@ router.post('/ogrenciler/:id/denemeler', rolGerekli('KOORDINATOR'), async (req, 
       if (['MUAF', 'CIKARILDI'].includes(plan.durum)) return { durum: 409, hata: 'Muaf veya çıkarılmış derse deneme girilemez.' };
       const donem = await tx.donem.findUnique({ where: { id: veri.donemId } });
       if (!donem) return { hata: 'Dönem bulunamadı.' };
-      const notlar = await notAlanlari(veri.harfNotu, donem.id, tx);
-      if (!notlar) return { hata: 'Harf notu tanımlı değil (kural ayarlarındaki harf notlarına bakın).' };
+      const notlar = await notAlanlari(veri.harfNotu, donem.id, tx, veri.sartliSonuc);
+      if (notlar.hata) return notlar;
 
       const kaynak = veri.gecmisAktarim ? 'GECMIS_AKTARIM' : 'KOORDINATOR';
       const deneme = await tx.dersDenemesi.create({
@@ -168,15 +183,15 @@ router.post('/denemeler/:id/karar', rolGerekli('KOORDINATOR'), async (req, res, 
 
 // Koordinatör onaylı denemenin notunu düzeltir (null: notu kaldırır). Düzeltme işlem kaydına eski ve yeni değerle yazılır.
 router.post('/denemeler/:id/duzelt', rolGerekli('KOORDINATOR'), async (req, res, next) => {
-  const veri = dogrula(z.object({ harfNotu: harfNotu.nullable(), gerekce }), req, res);
+  const veri = dogrula(z.object({ harfNotu: harfNotu.nullable(), sartliSonuc, gerekce }), req, res);
   if (!veri) return;
   try {
     const sonuc = await prisma.$transaction(async (tx) => {
       const eski = await tx.dersDenemesi.findUnique({ where: { id: req.params.id }, include: { planDersi: { include: { ders: true } } } });
       if (!eski) return { durum: 404, hata: 'Kayıt bulunamadı.' };
       if (eski.onayDurumu !== 'ONAYLANDI') return { durum: 409, hata: 'Yalnız onaylı kayıt düzeltilir; bekleyen kaydı onaylayın veya reddedin.' };
-      const notlar = await notAlanlari(veri.harfNotu, eski.alinanDonemId, tx);
-      if (!notlar) return { hata: 'Harf notu tanımlı değil (kural ayarlarındaki harf notlarına bakın).' };
+      const notlar = await notAlanlari(veri.harfNotu, eski.alinanDonemId, tx, veri.sartliSonuc);
+      if (notlar.hata) return notlar;
 
       // S2: öğrencinin kaydına not ancak dönem transkriptiyle yazılır
       let transkriptBelgeId = eski.transkriptBelgeId;
@@ -284,7 +299,7 @@ router.post('/not-girisleri', rolGerekli('OGRENCI'), async (req, res, next) => {
 
 // Koordinatör notu transkriptle karşılaştırıp onaylar (not denemeye yazılır) veya gerekçeyle reddeder
 router.post('/not-girisleri/:id/karar', rolGerekli('KOORDINATOR'), async (req, res, next) => {
-  const veri = dogrula(kararSemasi, req, res);
+  const veri = dogrula(notKararSemasi, req, res);
   if (!veri) return;
   const onay = veri.karar === 'ONAYLA';
   try {
@@ -315,8 +330,8 @@ router.post('/not-girisleri/:id/karar', rolGerekli('KOORDINATOR'), async (req, r
       if (giris.deneme.onayDurumu !== 'ONAYLANDI' || giris.deneme.harfNotu) {
         return { durum: 409, hata: 'Ders kaydı değişmiş; notu reddedip öğrenciden yeniden girmesini isteyin.' };
       }
-      const notlar = await notAlanlari(giris.harfNotu, giris.deneme.alinanDonemId, tx);
-      if (!notlar) return { hata: 'Harf notu artık tanımlı değil (kural ayarlarına bakın).' };
+      const notlar = await notAlanlari(giris.harfNotu, giris.deneme.alinanDonemId, tx, veri.sartliSonuc);
+      if (notlar.hata) return notlar;
       await tx.notGirisi.update({
         where: { id: giris.id }, data: { onayDurumu: 'ONAYLANDI', onaylayanId: req.kullanici.id, onayTarihi: new Date() },
       });

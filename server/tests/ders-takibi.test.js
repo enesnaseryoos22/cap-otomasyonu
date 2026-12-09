@@ -226,3 +226,46 @@ describe('Dönem ders kaydı ve not girişi', () => {
     expect((await post(baskan, `/api/denemeler/${deneme.id}/iptal`, { gerekce: 'deneme' })).status).toBe(403);
   });
 });
+
+// Selçuk Üniversitesi Eğitim-Öğretim ve Sınav Yönetmeliği (2023) Md. 13 ve 15: DD ve FD yoktur;
+// DC şartlı geçerdir (dönem ortalamasına bağlı), sonucu koordinatör transkripte bakarak seçer.
+describe('Şartlı geçer notu (DC)', () => {
+  let satir;
+
+  it('harf notları yönetmelikle uyumlu: DD ve FD yok, DC şartlı', async () => {
+    const { harfNotlari, sartliHarfler } = (await ogrenci.ajan.get('/api/donemler')).body;
+    expect(harfNotlari).toEqual(expect.arrayContaining(['AA', 'BA', 'BB', 'CB', 'CC', 'DC', 'FF', 'F']));
+    expect(harfNotlari).not.toContain('DD');
+    expect(harfNotlari).not.toContain('FD');
+    expect(sartliHarfler).toEqual(['DC']);
+  });
+
+  it('öğrencinin DC notu, koordinatör transkriptteki sonucu seçmeden onaylanamaz', async () => {
+    const ders = await dersBul('3301353');
+    const plan = await post(ogrenci, '/api/plan', { dersId: ders.id });
+    await post(koordinator, `/api/plan/${plan.body.plan.id}/karar`, { karar: 'ONAYLA' });
+    const kayit = await post(ogrenci, '/api/denemeler', { planDersiId: plan.body.plan.id, donemId: donem.id });
+    await post(koordinator, `/api/denemeler/${kayit.body.deneme.id}/karar`, { karar: 'ONAYLA' });
+    // Bu dönemin transkripti önceki bölümde yüklendi
+    const giris = await post(ogrenci, '/api/not-girisleri', { donemId: donem.id, notlar: [{ denemeId: kayit.body.deneme.id, harfNotu: 'DC' }] });
+    expect(giris.status).toBe(201);
+    expect((await koordinator.ajan.get('/api/onay-bekleyenler')).body.sartliHarfler).toEqual(['DC']);
+    const id = giris.body.girisler[0].id;
+    const sonucsuz = await post(koordinator, `/api/not-girisleri/${id}/karar`, { karar: 'ONAYLA' });
+    expect(sonucsuz.status).toBe(400);
+    expect(sonucsuz.body.hata).toMatch(/şartlı/);
+    expect((await post(koordinator, `/api/not-girisleri/${id}/karar`, { karar: 'ONAYLA', sartliSonuc: 'KALDI' })).status).toBe(200);
+
+    satir = await planSatiri('3301353');
+    expect(satir.durum).toBe('KALDI');
+    expect(satir.denemeler[0]).toMatchObject({ harfNotu: 'DC', sonuc: 'KALDI' });
+  });
+
+  it('koordinatör DC notunu düzeltirken de sonucu seçer', async () => {
+    const id = satir.denemeler[0].id;
+    expect((await post(koordinator, `/api/denemeler/${id}/duzelt`, { harfNotu: 'DC', gerekce: 'YANO 2,50 üstü' })).status).toBe(400);
+    const yanit = await post(koordinator, `/api/denemeler/${id}/duzelt`, { harfNotu: 'DC', sartliSonuc: 'GECTI', gerekce: 'YANO 2,50 üstü' });
+    expect(yanit.body.deneme).toMatchObject({ harfNotu: 'DC', sonuc: 'GECTI' });
+    expect((await planSatiri('3301353')).durum).toBe('GECTI');
+  });
+});

@@ -5,7 +5,7 @@ import {
 } from '@mui/material';
 import { api } from '../api.js';
 import { kararVer } from '../planKarari.js';
-import { DERS_DURUMU, KAYNAK, ONAY_DURUMU, donemAdi, donemSecenekleri, tarihYaz } from '../etiketler.js';
+import { DERS_DURUMU, KAYNAK, ONAY_DURUMU, donemAdi, donemSecenekleri, sartliSonucAlani, tarihYaz } from '../etiketler.js';
 
 const etkin = (k) => ['ONAY_BEKLIYOR', 'ONAYLANDI'].includes(k.onayDurumu);
 const gerekceAlani = { ad: 'gerekce', etiket: 'Gerekçe', tur: 'metin' };
@@ -16,7 +16,7 @@ const OnayEtiketi = ({ kayit }) => (
 
 // Ders planı: her ders, her denemesi (alındığı dönem, not, sonuç, geçtiği dönem) ve not girişleri.
 // rol: KOORDINATOR işlem yapar, OGRENCI dönem ders kaydı girer, BOLUM_BASKANI yalnız görür.
-export default function DersPlaniTablosu({ kart, rol, donemler, harfNotlari, yenile, islemAc, ustDugme }) {
+export default function DersPlaniTablosu({ kart, rol, donemler, harfNotlari, sartliHarfler, yenile, islemAc, ustDugme }) {
   const [hata, setHata] = useState('');
   const [menu, setMenu] = useState(null); // { anchor, plan }
   const koordinator = rol === 'KOORDINATOR';
@@ -48,6 +48,7 @@ export default function DersPlaniTablosu({ kart, rol, donemler, harfNotlari, yen
         alanlar: [
           { ad: 'donemId', etiket: 'Alındığı dönem', tur: 'secim', secenekler: donemSecenekleri(donemler) },
           { ad: 'harfNotu', etiket: 'Harf notu (boş: dönem devam ediyor)', tur: 'secim', zorunlu: false, secenekler: [{ deger: '', etiket: 'Not yok' }, ...harfSecenekleri] },
+          sartliSonucAlani(sartliHarfler),
           { ad: 'gecmisAktarim', etiket: 'Geçmiş dönem aktarımı', tur: 'onay' },
         ],
         gonder: (d) => gonderVeYenile(`/ogrenciler/${kart.id}/denemeler`, { ...d, planDersiId: p.id, harfNotu: d.harfNotu || null }),
@@ -100,9 +101,10 @@ export default function DersPlaniTablosu({ kart, rol, donemler, harfNotlari, yen
     aciklama: 'Düzeltme, eski ve yeni değeriyle işlem kaydına yazılır.',
     alanlar: [
       { ad: 'harfNotu', etiket: 'Harf notu', tur: 'secim', baslangic: d.harfNotu ?? '', zorunlu: false, secenekler: [{ deger: '', etiket: 'Not yok (dönem devam ediyor)' }, ...harfSecenekleri] },
+      sartliSonucAlani(sartliHarfler),
       gerekceAlani,
     ],
-    gonder: (v) => post(`/denemeler/${d.id}/duzelt`, { harfNotu: v.harfNotu || null, gerekce: v.gerekce }).then(yenile),
+    gonder: (v) => post(`/denemeler/${d.id}/duzelt`, { harfNotu: v.harfNotu || null, sartliSonuc: v.sartliSonuc, gerekce: v.gerekce }).then(yenile),
   });
   const denemeIptal = (d) => islemAc({
     baslik: `Denemeyi iptal et: ${donemAdi(d.alinanDonem)}`,

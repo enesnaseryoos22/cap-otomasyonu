@@ -21,6 +21,14 @@ const koordinator = rolGerekli('KOORDINATOR');
 
 const harfNotuMetni = (h) => String(h ?? '').trim().toLocaleUpperCase('tr');
 
+// Şartlı harfin (ör. DC) sonucu: CSV'de "Geçti" / "Kaldı" yazılır. Boşsa undefined.
+function sartliSonucCoz(metin) {
+  const m = harfNotuMetni(metin).normalize('NFD').replace(/\p{M}/gu, ''); // "Geçti", "gecti" → GECTI
+  if (!m) return undefined;
+  if (['GECTI', 'KALDI'].includes(m)) return m;
+  throw new AktarimHatasi(`Sonuç anlaşılamadı: "${metin}" (Geçti veya Kaldı yazın).`);
+}
+
 // ---------------------------------------------------------------------
 // Tek ders: öğrenci kartındaki "Geçmiş Ders Aktar"
 // ---------------------------------------------------------------------
@@ -29,6 +37,7 @@ router.post('/ogrenciler/:id/gecmis-ders', koordinator, async (req, res, next) =
     dersId: kimlik('Ders'),
     donem: z.string().optional(),
     harfNotu: z.string().max(5).optional(),
+    sartliSonuc: z.enum(['GECTI', 'KALDI']).optional(),
   }), req, res);
   if (!veri) return;
   try {
@@ -39,7 +48,7 @@ router.post('/ogrenciler/:id/gecmis-ders', koordinator, async (req, res, next) =
       if (!ders) return { hata: 'Ders katalogda bulunamadı.' };
       const harfNotu = harfNotuMetni(veri.harfNotu);
       const donem = veri.donem && harfNotu !== 'MUAF' ? await donemBulVeyaEkle(tx, veri.donem) : null;
-      const kayit = await gecmisDersAktar(tx, req, { ogrenci, ders, donem, harfNotu, kaynak: 'GECMIS_AKTARIM' });
+      const kayit = await gecmisDersAktar(tx, req, { ogrenci, ders, donem, harfNotu, sartliSonuc: veri.sartliSonuc, kaynak: 'GECMIS_AKTARIM' });
       if (kayit.atlandi) return { durum: 409, hata: 'Bu ders bu dönem için zaten girilmiş.' };
       return { ogrenciId: ogrenci.id };
     });
@@ -156,7 +165,8 @@ router.post('/aktarim/ogrenciler', koordinator, csvDosyasi, (req, res, next) => 
   },
 }));
 
-// Geçmiş ders ve not listesi: ogrenci_no; ders_kodu; donem; harf_notu (boş: not yok, MUAF: muaf)
+// Geçmiş ders ve not listesi: ogrenci_no; ders_kodu; donem; harf_notu (boş: not yok, MUAF: muaf);
+// isteğe bağlı sonuc sütunu: şartlı harflerde (ör. DC) transkriptteki sonuç (Geçti / Kaldı)
 router.post('/aktarim/dersler', koordinator, csvDosyasi, (req, res, next) => topluAktar(req, res, next, {
   tur: 'DersDenemesi',
   zorunlu: ['ogrenci_no', 'ders_kodu', 'donem', 'harf_notu'],
@@ -174,7 +184,8 @@ router.post('/aktarim/dersler', koordinator, csvDosyasi, (req, res, next) => top
     if (!ders) throw new AktarimHatasi(`Ders katalogda bulunamadı: ${a.ders_kodu}.`);
     const donem = muaf ? null : await donemBulVeyaEkle(tx, a.donem);
 
-    const kayit = await gecmisDersAktar(tx, req, { ogrenci, ders, donem, harfNotu, kaynak: 'CSV_AKTARIM' });
+    const sartliSonuc = sartliSonucCoz(a.sonuc);
+    const kayit = await gecmisDersAktar(tx, req, { ogrenci, ders, donem, harfNotu, sartliSonuc, kaynak: 'CSV_AKTARIM' });
     if (kayit.atlandi) return { atlandi: true, mesaj: 'Zaten girilmiş; atlandı.' };
     return { ogrenciId: ogrenci.id, mesaj: `${ogrenci.adSoyad}: ${ders.kod} ${ders.ad} · ${muaf ? 'muaf' : harfNotu || 'not yok'}` };
   },

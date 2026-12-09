@@ -5,6 +5,7 @@ import { islemKaydet } from '../lib/islemKaydi.js';
 import { dogrula, gerekce, gerekceSemasi, hataVarsaGonder, kararSemasi, kimlik } from '../lib/istek.js';
 import { girisGerekli, rolGerekli } from '../middleware/kimlik.js';
 import { kurallariCalistir } from '../services/kuralMotoru.js';
+import { ayar } from '../lib/kuralAyarlari.js';
 import { kartGetir, protokolBul } from '../services/kartServisi.js';
 
 const router = Router();
@@ -76,7 +77,7 @@ router.get('/onay-bekleyenler', rolGerekli('KOORDINATOR', 'BOLUM_BASKANI'), asyn
   const ogrenci = { select: { id: true, ogrenciNo: true, adSoyad: true } };
   const ders = { select: { kod: true, ad: true, akts: true } };
   const donem = { select: { akademikYil: true, tur: true } };
-  const [bekleyenler, denemeler, notlar, talepler] = await Promise.all([
+  const [bekleyenler, denemeler, notlar, talepler, sartliHarfler] = await Promise.all([
     prisma.planDersi.findMany({
       where: { onayDurumu: 'ONAY_BEKLIYOR' },
       orderBy: { olusturma: 'asc' },
@@ -101,8 +102,9 @@ router.get('/onay-bekleyenler', rolGerekli('KOORDINATOR', 'BOLUM_BASKANI'), asyn
       orderBy: { olusturma: 'asc' },
       select: { id: true, olusturma: true, dersKodu: true, dersAdi: true, akts: true, aciklama: true, ogrenci },
     }),
+    ayar('not.sartli_harfler'), // bu harflerde onaylarken transkriptteki sonuç seçilir
   ]);
-  res.json({ bekleyenler, denemeler, notlar, talepler });
+  res.json({ bekleyenler, denemeler, notlar, talepler, sartliHarfler });
 });
 
 // Koordinatör onaylar veya gerekçeyle reddeder. Onaylanan ders kilitlenir (öğrenci değiştiremez).

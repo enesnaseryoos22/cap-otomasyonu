@@ -76,7 +76,7 @@ export function ayarDegeriYaz(deger) {
   if (Array.isArray(deger)) return deger.join(', ');
   // Harf katsayıları: veritabanı anahtar sırasını korumaz, büyükten küçüğe sıralanır
   if (deger && typeof deger === 'object') {
-    return Object.entries(deger).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k}=${sayi(v)}`).join('; ');
+    return Object.entries(deger).sort((a, b) => b[1] - a[1] || b[0].length - a[0].length || a[0].localeCompare(b[0])).map(([k, v]) => `${k}=${sayi(v)}`).join('; ');
   }
   return String(deger ?? '');
 }
@@ -100,3 +100,11 @@ export const KURAL_ADI = {
   Ç1: 'Protokol karşılaştırması', Ç2: 'Anadal GANO', Ç3: 'Ders almama', Ç5: 'Azami süre', Ç6: 'Mezuniyet', Ç7: 'Ayrılan öğrenci',
   Y1: 'Yandal ders planı', Y2: 'Anadal GANO', Y3: 'Yandal ortalaması', Y4: 'Ders almama', Y5: 'Sertifika', Y6: 'Ek süre',
 };
+
+// Şartlı harf notunda (ör. DC) transkriptteki sonuç. Alan yalnız böyle bir harf seçilince görünür (IslemDialog: goster).
+export const sartliSonucAlani = (sartliHarfler = []) => ({
+  ad: 'sartliSonuc', etiket: 'Transkriptteki sonuç', tur: 'secim',
+  yardim: 'Bu harf şartlı geçer notudur; sonucu transkriptten seçin.',
+  secenekler: [{ deger: 'GECTI', etiket: 'Geçti' }, { deger: 'KALDI', etiket: 'Kaldı' }],
+  goster: (d) => sartliHarfler.includes(d.harfNotu),
+});

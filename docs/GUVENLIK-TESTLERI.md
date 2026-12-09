@@ -12,7 +12,7 @@
 - **Ek kontroller:**
   - bağımlılık taraması (`npm audit`);
   - tarayıcıda elle deneme (Playwright ile ekran görüntüsü alınarak).
-- **Sonuç:** 135 testin tamamı geçiyor. Testler sırasında bulunan 7 açık kapatıldı (bölüm 3).
+- **Sonuç:** 139 testin tamamı geçiyor. Testler sırasında bulunan 7 açık kapatıldı (bölüm 3).
 
 ## 2. Denenen saldırılar ve sonuçları
 
@@ -68,7 +68,7 @@
 
 ```
 cd server
-npm test                                # tüm testler (135)
+npm test                                # tüm testler (139)
 npx vitest run tests/guvenlik.test.js   # yalnız sızma testleri
 npm audit --omit=dev                    # bağımlılık taraması
 ```

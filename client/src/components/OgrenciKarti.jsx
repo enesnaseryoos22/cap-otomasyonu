@@ -114,6 +114,7 @@ export default function OgrenciKarti({ kart, rol, yenile, ustDugme, belgeDugmesi
 
       <DersPlaniTablosu
         kart={kart} rol={rol} donemler={secenekler.donemler} harfNotlari={secenekler.harfNotlari}
+        sartliHarfler={secenekler.sartliHarfler}
         yenile={yenile} islemAc={islemAc} ustDugme={ustDugme}
       />
 

@@ -91,7 +91,8 @@ Veritabanında 27 tablo vardır. Kod ve tablo adları Türkçedir. Tablolarda sn
 ### 4.2 Ders takibi ve protokol
 - Öğrencinin ders planı protokol satırlarından oluşur. Seçmeli yuvalar (ör. "5. Yarıyıl Teknik Seçmeli") öğrencinin seçtiği katalog dersiyle doldurulur.
 - Dipnottaki özel şartlar sağlanırsa ders muafiyet belgesiyle muaf sayılır.
-- Bir ders birden fazla kez alınabilir. **Her deneme ayrı satırdır:** dönem, harf notu, sonuç.
+- Bir ders birden fazla kez alınabilir. **Her deneme ayrı satırdır:** dönem, harf notu, sonuç. Ortalamaya son deneme girer (Sınav Yönetmeliği Md. 14/2).
+- **Harf notları** Sınav Yönetmeliği'ne (Md. 13) göredir. DC şartlı geçerdir: dönem ortalaması 2,50 ve üzerindeyse geçer. Sistem dönem ortalamasını hesaplamadığı için DC'nin sonucunu koordinatör transkripte bakarak seçer (not onayında, düzeltmede ve aktarımda).
 - **Dönem sonu notu:** öğrenci notu transkriptle birlikte girer. Transkript veritabanı düzeyinde zorunludur. Not, koordinatör onaylayınca denemeye yazılır.
 - **Koordinatörün yetkileri:**
   - plana gerekçeyle ders ekleyip çıkarabilir;
@@ -100,7 +101,7 @@ Veritabanında 27 tablo vardır. Kod ve tablo adları Türkçedir. Tablolarda sn
 - Kartta gerekli, tamamlanan, kalan, bu dönem alınan ve planlanan AKTS ile ilerleme oranı gösterilir.
 
 ### 4.3 Yönerge kuralları (sürümlü ayarlar)
-- Sayısal kurallar koda gömülmez, `kural_ayari` tablosundadır. Bu tabloda 19 ayar vardır, örneğin:
+- Sayısal kurallar koda gömülmez, `kural_ayari` tablosundadır. Bu tabloda 20 ayar vardır, örneğin:
   - anadal GANO eşiği 2,72;
   - azami süre;
   - yandal en az 30 AKTS / 6 ders;
@@ -211,7 +212,7 @@ Tüm senaryolar, sonuçlar ve bulgular: [GUVENLIK-TESTLERI.md](GUVENLIK-TESTLERI
 
 ## 6. Testler
 
-`npm test` ayrı bir test veritabanında 11 dosyada 135 testi çalıştırır. Hepsi geçer.
+`npm test` ayrı bir test veritabanında 11 dosyada 139 testi çalıştırır. Hepsi geçer.
 
 | Dosya | Sınanan |
 | --- | --- |

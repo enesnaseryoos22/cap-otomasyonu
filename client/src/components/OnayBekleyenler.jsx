@@ -11,7 +11,7 @@ import { BELGE_TURU, ONAY_DURUMU, boyutYaz, donemAdi, tarihYaz } from '../etiket
 // Koordinatörün onay kuyruğu: ders seçimleri, dönem ders kayıtları, dönem sonu notları, belgeler
 // ve katalog dışı ders talepleri. Bölüm başkanı listeyi görür ama düğmeleri görmez.
 export default function OnayBekleyenler({ onaylayabilir = false, degisti = () => {} }) {
-  const [kuyruk, setKuyruk] = useState({ bekleyenler: [], denemeler: [], notlar: [], talepler: [] });
+  const [kuyruk, setKuyruk] = useState({ bekleyenler: [], denemeler: [], notlar: [], talepler: [], sartliHarfler: [] });
   const [belgeler, setBelgeler] = useState([]);
   const [hata, setHata] = useState('');
   const [yuklendi, setYuklendi] = useState(false); // yüklenmeden 'kayıt yok' yazılmasın
@@ -23,10 +23,10 @@ export default function OnayBekleyenler({ onaylayabilir = false, degisti = () =>
   }
   useEffect(() => { yukle(); }, []);
 
-  async function karar(kaynak, id, tur) {
+  async function karar(kaynak, id, tur, sartliHarf) {
     setHata('');
     try {
-      await kararVer(islemAc, kaynak, id, tur, () => { yukle(); degisti(); });
+      await kararVer(islemAc, kaynak, id, tur, () => { yukle(); degisti(); }, sartliHarf);
     } catch (e) {
       setHata(e.message);
     }
@@ -35,9 +35,9 @@ export default function OnayBekleyenler({ onaylayabilir = false, degisti = () =>
   const ogrenciBaglantisi = (o) => (
     <Link component={RouterLink} to={`/ogrenci-karti/${o.id}`}>{o.ogrenciNo} {o.adSoyad}</Link>
   );
-  const dugmeler = (kaynak, id) => onaylayabilir && (
+  const dugmeler = (kaynak, id, sartliHarf) => onaylayabilir && (
     <TableCell sx={{ whiteSpace: 'nowrap' }}>
-      <Button size="small" color="success" onClick={() => karar(kaynak, id, 'ONAYLA')}>Onayla</Button>
+      <Button size="small" color="success" onClick={() => karar(kaynak, id, 'ONAYLA', sartliHarf)}>Onayla</Button>
       <Button size="small" color="error" onClick={() => karar(kaynak, id, 'REDDET')}>Reddet</Button>
     </TableCell>
   );
@@ -100,7 +100,7 @@ export default function OnayBekleyenler({ onaylayabilir = false, degisti = () =>
             <Link href={`/api/belgeler/${n.transkriptBelge.id}/dosya`}>{n.transkriptBelge.orijinalAd}</Link>
             {' '}({ONAY_DURUMU[n.transkriptBelge.onayDurumu].etiket})
           </TableCell>
-          {dugmeler('/not-girisleri', n.id)}
+          {dugmeler('/not-girisleri', n.id, kuyruk.sartliHarfler.includes(n.harfNotu) ? n.harfNotu : null)}
         </TableRow>
       )), 'Notu transkriptle karşılaştırıp onaylayın; onaylanan not ders denemesine yazılır.')}
 
