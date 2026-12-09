@@ -174,15 +174,16 @@ Bölüm sayfasında bir de Makine → BM protokolü var, ama dosyasına erişile
 
 ## 7. Belirsizlikler ve kullanılan varsayımlar
 - **Md. 9/1-e ifadesi:** Yönerge "bir defaya mahsus 2,50'nin altına düşebilir" der; YÖK Yönetmeliği "65'e kadar" der (65 = 2,50; 2,72 = 70,13). Koordinatörün e-postasına göre çelişkide yönerge esas alınır (9 Aralık kararı): ilk düşüş, 2,50'nin altında olsa bile yalnız uyarıdır; ikinci kez 2,72'nin altına düşüş kayıt silme uyarısıdır. Bu yüzden alt sınır ayarının yeni sürümü 0'dır (sınır yok). YÖK yorumu istenirse koordinatör alt sınıra 2,50 girer; kod değişmez.
-- **Muafiyet formu** form setinde yok; sistemde belge türü olarak tanımlanır.
+- **Protokol sürümü:** Elimizdeki EEM → BM protokolünde tarih veya sürüm bilgisi yok. Koordinatörün gönderdiği belge seti eksiksizdir; bu protokol en güncel sürüm kabul edildi (9 Aralık). Örnek veri bu belgeyle birebir aynıdır (28 satır, 135 AKTS, 8 özel şart).
+- **Muafiyet formu** form setinde yok; belge seti eksiksiz olduğu için ayrı bir şablon beklenmez. Sistemde belge türü olarak tanımlanır.
 - **ÇAP öğrenci no:** benzersiz anahtar anadal öğrenci numarasıdır; ÇAP numarası ek alandır.
 - **Harf notu katsayıları** ilk sürümde (18 Ekim) bir meslek yüksekokulunun not sistemi sayfasından alınmıştı ve DD, FD içeriyordu. 9 Aralık'ta Selçuk Üniversitesi Ön Lisans ve Lisans Eğitim-Öğretim ve Sınav Yönetmeliği'ne (RG 07.05.2023, Md. 13 ve 15) göre yeni sürüm eklendi: DD ve FD yoktur, DC şartlı geçerdir (YANO 2,50 ve üzerindeyse geçer). Sistem YANO hesaplamadığı için DC'nin sonucunu koordinatör transkripte bakarak seçer. Eski sürüm geçmişte durur.
 - **Tekrar kuralı:** Sınav Yönetmeliği Md. 14/2: "GANO hesaplamasında öğrencinin tekrar ettiği derslerden aldığı son harf notu esas alınır." Ayar buna göre (son deneme) doğrulandı.
 - **Yaz okulu:** Selçuk'ta yaz okulu yoktur; başka üniversitenin yaz okulunda alınan ders sayılabilir. Bu yüzden `YAZ` dönem türü şemada tutulur.
 - **Özel notlar:** e-posta "öğrenci görmez" diyor. Bölüm başkanı için açık değil; varsayılan olarak notları yalnız koordinatör görür.
 - **YDP izinli öğrenci (YDP Md. 7/2):** Ana dalda izinli (mazeretli) sayılan öğrenci yan dalda da izinli sayılır. Taslakta ÇAP için Ç4 var, YDP için karşılığı yok. Uygulamada Ç4 mantığı YDP'ye de uygulanır: izinli dönemler Y4 (iki dönem ders almama) hesabına girmez.
-- **Seçmeli ders türleri:** Bologna sayfası seçmelileri ayırmaz. Örnek veride 4. yarıyıl seçmelileri ve 7. yarıyılın 2 AKTS'lik seçmelileri `SOSYAL_SECMELI`, diğerleri `TEKNIK_SECMELI` sayıldı (protokoldeki "Teknik Seçmeli" yuvalarını bunlar doldurur). Koordinatöre teyit ettirilecek. Bologna sayfasında ulusal kredi yok; alan boş bırakıldı.
-- **BM yan dal ders listesi (YDP Md. 5/1-g):** Bölüm en az 60 AKTS'lik yan dal ders listesi ilan eder; öğrenci bu listeden en az 30 AKTS ve 6 ders seçer. Bu liste elimizdeki belgelerde yok. Demo için YDP öğrencisi genel BM kataloğundan seçer; liste koordinatörden istenecek.
+- **Seçmeli ders türleri:** Bologna sayfası seçmelileri ayırmaz. Örnek veride 4. yarıyıl seçmelileri ve 7. yarıyılın 2 AKTS'lik seçmelileri `SOSYAL_SECMELI`, diğerleri `TEKNIK_SECMELI` sayıldı (protokoldeki "Teknik Seçmeli" yuvalarını bunlar doldurur). Bu ayrım BM öğretim planıyla (rev. 03.08.2026) aynıdır. Bologna sayfasında ulusal kredi yok; alan boş bırakıldı.
+- **BM yan dal ders listesi (YDP Md. 5/1-g):** Bölüm en az 60 AKTS'lik yan dal ders listesi ilan eder; öğrenci bu listeden en az 30 AKTS ve 6 ders seçer. Bu liste belge setinde yok. YDP öğrencisi genel BM kataloğundan seçer. Ders seçimi koordinatör onayından geçtiği için, bölümün ilan ettiği listeye uygunluk onay sırasında kontrol edilir.
 
 ## 8. Rehberdeki eski madde numaraları
 Rehber (Şubat 2025) eski yönergeye atıf yapar. Güncel karşılıkları:
