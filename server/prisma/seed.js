@@ -81,10 +81,71 @@ async function ayarlariTamamla(koordinatorId) {
   }
 }
 
+// Yan dalı tamamlamış ve anadaldan mezun olmuş YDP öğrencisi (sertifika uyarısı ve kararı için).
+// Öğrenci yoksa eklenir; mevcut veritabanında da (canlı ortam dahil) çalışır.
+async function yandalMezunuEkle(koordinatorId) {
+  const ogrenciNo = '214302005';
+  if (await prisma.ogrenci.findUnique({ where: { ogrenciNo } })) return;
+
+  const donem = (yilTur) => {
+    const [akademikYil, tur] = yilTur.split(' ');
+    return prisma.donem.upsert({ where: { akademikYil_tur: { akademikYil, tur } }, update: {}, create: { akademikYil, tur } });
+  };
+  const mak = await prisma.bolum.findUniqueOrThrow({ where: { kod: 'MAK' } });
+  const hesap = await prisma.kullanici.create({
+    data: { eposta: 'ogrenci5@ornek.edu.tr', rol: 'OGRENCI', sifreHash: await argon2.hash(process.env.DEMO_SIFRE || 'Demo.2026!') },
+  });
+  const elif = await prisma.ogrenci.create({
+    data: {
+      ogrenciNo, adSoyad: 'Elif Şahin', eposta: 'ogrenci5@ornek.edu.tr', programTuru: 'YDP', capOgrenciNo: 'Y24001',
+      anadalBolumId: mak.id, kabulDonemId: (await donem('2024-2025 GUZ')).id,
+      anadalMezuniyetDonemId: (await donem('2025-2026 BAHAR')).id,
+      kaynak: 'GECMIS_AKTARIM', kullaniciId: hesap.id,
+    },
+  });
+  const aktarim = { onayDurumu: 'ONAYLANDI', kaynak: 'GECMIS_AKTARIM', olusturanId: koordinatorId, onaylayanId: koordinatorId, onayTarihi: new Date() };
+
+  // [ders kodu, alınan dönem, harf notu]: 7 ders, 31 AKTS; Ayrık Matematik bir kez kalınıp tekrar alındı
+  const denemeler = [
+    ['3301351', '2024-2025 GUZ', 'CC'],
+    ['3301354', '2024-2025 GUZ', 'BA'],
+    ['3301256', '2024-2025 BAHAR', 'BB'],
+    ['3301258', '2024-2025 BAHAR', 'FF'],
+    ['3301353', '2025-2026 GUZ', 'AA'],
+    ['3301258', '2025-2026 BAHAR', 'CB'],
+    ['3301454', '2025-2026 BAHAR', 'AA'],
+    ['3301455', '2025-2026 BAHAR', 'BB'],
+  ];
+  const plan = {};
+  for (const [kod, donemAdi, harfNotu] of denemeler) {
+    if (!plan[kod]) {
+      const ders = await prisma.ders.findUniqueOrThrow({ where: { kod } });
+      plan[kod] = await prisma.planDersi.create({ data: { ogrenciId: elif.id, dersId: ders.id, ...aktarim } });
+    }
+    const alinan = await donem(donemAdi);
+    const sonuc = harfNotu === 'FF' ? 'KALDI' : 'GECTI';
+    await prisma.dersDenemesi.create({
+      data: { planDersiId: plan[kod].id, alinanDonemId: alinan.id, harfNotu, sonuc, gecilenDonemId: sonuc === 'GECTI' ? alinan.id : null, ...aktarim },
+    });
+  }
+  for (const p of Object.values(plan)) {
+    await prisma.planDersi.update({ where: { id: p.id }, data: { durum: 'GECTI' } });
+  }
+
+  await prisma.anadalGanoKaydi.create({
+    data: { ogrenciId: elif.id, donemId: (await donem('2025-2026 BAHAR')).id, deger: 3.05, kaynak: 'TRANSKRIPT', girenId: koordinatorId },
+  });
+  await prisma.islemKaydi.create({
+    data: { kullaniciId: koordinatorId, eylem: 'ORNEK_VERI_YUKLENDI', yeniDeger: { aciklama: 'Sentetik yan dal mezunu: Elif Şahin' } },
+  });
+  console.log('Örnek yan dal mezunu eklendi: Elif Şahin');
+}
+
 async function main() {
   if (await prisma.bolum.count()) {
     const koordinator = await prisma.kullanici.findFirst({ where: { rol: 'KOORDINATOR' }, orderBy: { olusturma: 'asc' } });
     await ayarlariTamamla(koordinator.id);
+    await yandalMezunuEkle(koordinator.id);
     console.log('Örnek veri zaten yüklü, atlandı.');
     return;
   }
@@ -235,6 +296,7 @@ async function main() {
   await prisma.islemKaydi.create({
     data: { kullaniciId: koordinator.id, eylem: 'ORNEK_VERI_YUKLENDI', yeniDeger: { aciklama: 'Sentetik başlangıç verisi' } },
   });
+  await yandalMezunuEkle(koordinator.id);
 
   console.log('Örnek veri yüklendi.');
 }

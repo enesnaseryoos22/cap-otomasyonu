@@ -18,6 +18,7 @@ Tüm veriler sentetiktir. Şifre: `Demo.2026!`
 | ogrenci1@ornek.edu.tr | Öğrenci | Ayşe Yılmaz, yeni ÇAP öğrencisi (EEM → BM) |
 | ogrenci2@ornek.edu.tr | Öğrenci | Mehmet Demir, geçmiş dönem notları olan ÇAP öğrencisi |
 | ogrenci3@ornek.edu.tr | Öğrenci | Zeynep Kaya, YDP öğrencisi (Makine → BM) |
+| ogrenci5@ornek.edu.tr | Öğrenci | Elif Şahin, yan dalı tamamlamış ve anadaldan mezun YDP öğrencisi (sertifika uyarısı) |
 | — | — | Can Öztürk: hesabı henüz açılmamış öğrenci (koordinatör "Hesap Aç" ile açar) |
 
 Koordinatörün açtığı yeni hesaplarda öğrenci, geçici şifreyle ilk girişte kendi şifresini belirlemek zorundadır.
