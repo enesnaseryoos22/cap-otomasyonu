@@ -50,6 +50,9 @@ const AYARLAR = [
 // 9 Aralık 2026: harf notları, Selçuk Üniversitesi Ön Lisans ve Lisans Eğitim-Öğretim ve Sınav Yönetmeliği'ne
 // (RG 07.05.2023) göre düzeltildi. Yönetmelikte DD ve FD yoktur; DC şartlı geçerdir (Md. 13/3-b, 15/1).
 const SURUMLER = [
+  // Yönerge ile YÖK Yönetmeliği farklı; koordinatör e-postası: çelişkide yönerge esas alınır.
+  // Yönerge ilk düşüş için alt sınır koymaz: 0 = sınır yok. YÖK yorumu için koordinatör 2,50 girer.
+  ['cap.anadal_gano_alt_sinir', 0, 'ÇAP: ilk düşüşte kayıt silme sebebi olan alt sınır (0: sınır yok, yönergeye göre)', 'ÇAP Yön. Md. 9/1-e', duzeltme],
   ['not.harf_katsayilari', { AA: 4.0, BA: 3.5, BB: 3.0, CB: 2.5, CC: 2.0, DC: 1.5, FF: 0.0, F: 0.0, G: 0.0, K: 0.0 },
     'Harf notu katsayıları (G ve K kredisiz dersler içindir, ortalamaya girmez)', `${sinavYonetmeligi} Md. 13/2`, duzeltme],
   ['not.basarisiz_harfler', ['FF', 'F', 'K'], 'Başarısız sayılan harf notları (DC şartlıdır, ayrı ayardadır)', `${sinavYonetmeligi} Md. 13/3, 15/1`, duzeltme],

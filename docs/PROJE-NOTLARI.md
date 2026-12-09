@@ -67,7 +67,7 @@ Bir özellik bitince kutusu işaretlenir. Demo kapsamındakiler **[30 Ekim]** il
 | Ayar | Varsayılan | Dayanak |
 | --- | --- | --- |
 | cap.anadal_gano_esik | 2,72 | ÇAP Md. 9/1-e, 8/1-c |
-| cap.anadal_gano_alt_sinir | 2,50 | ÇAP Md. 9/1-e (bkz. §7) |
+| cap.anadal_gano_alt_sinir | 0 (sınır yok; ilk sürüm 2,50 idi) | ÇAP Md. 9/1-e (bkz. §7) |
 | cap.ders_almama_donem | 2 | ÇAP Md. 9/1-d |
 | cap.azami_sure_yil_4yillik | 7 | ÇAP Md. 8/1-d; 2547/44-c |
 | cap.azami_sure_uyari_donem | 2 (son iki dönem) | Tasarım kararı |
@@ -173,7 +173,7 @@ Bölüm sayfasında bir de Makine → BM protokolü var, ama dosyasına erişile
 - Bütünleme: 9 – 17 Ocak 2027
 
 ## 7. Belirsizlikler ve kullanılan varsayımlar
-- **Md. 9/1-e ifadesi:** Yönerge "bir defaya mahsus 2,50'nin altına düşebilir" der; YÖK Yönetmeliği "65'e kadar" der (65 = 2,50; 2,72 = 70,13). Varsayılan: Yönetmelik yorumu, yani ilk düşüşte 2,50'nin altı kayıt silme uyarısıdır.
+- **Md. 9/1-e ifadesi:** Yönerge "bir defaya mahsus 2,50'nin altına düşebilir" der; YÖK Yönetmeliği "65'e kadar" der (65 = 2,50; 2,72 = 70,13). Koordinatörün e-postasına göre çelişkide yönerge esas alınır (9 Aralık kararı): ilk düşüş, 2,50'nin altında olsa bile yalnız uyarıdır; ikinci kez 2,72'nin altına düşüş kayıt silme uyarısıdır. Bu yüzden alt sınır ayarının yeni sürümü 0'dır (sınır yok). YÖK yorumu istenirse koordinatör alt sınıra 2,50 girer; kod değişmez.
 - **Muafiyet formu** form setinde yok; sistemde belge türü olarak tanımlanır.
 - **ÇAP öğrenci no:** benzersiz anahtar anadal öğrenci numarasıdır; ÇAP numarası ek alandır.
 - **Harf notu katsayıları** ilk sürümde (18 Ekim) bir meslek yüksekokulunun not sistemi sayfasından alınmıştı ve DD, FD içeriyordu. 9 Aralık'ta Selçuk Üniversitesi Ön Lisans ve Lisans Eğitim-Öğretim ve Sınav Yönetmeliği'ne (RG 07.05.2023, Md. 13 ve 15) göre yeni sürüm eklendi: DD ve FD yoktur, DC şartlı geçerdir (YANO 2,50 ve üzerindeyse geçer). Sistem YANO hesaplamadığı için DC'nin sonucunu koordinatör transkripte bakarak seçer. Eski sürüm geçmişte durur.

@@ -119,7 +119,7 @@ Veritabanında 27 tablo vardır. Kod ve tablo adları Türkçedir. Tablolarda sn
 | Kod | Kural |
 | --- | --- |
 | Ç1 | Ders planı protokolle karşılaştırılır, eksik satırlar gösterilir |
-| Ç2 | Anadal GANO eşiğin altına düşerse uyarı; ikinci düşüşte veya alt sınırın altında kayıt silme uyarısı |
+| Ç2 | Anadal GANO eşiğin (2,72) altına ilk düşüşte uyarı, ikinci düşüşte kayıt silme uyarısı (Yönerge Md. 9/1-e). İsteğe bağlı alt sınır ayarı (şu an 0: yok) |
 | Ç3 / Y4 | Mazeretsiz üst üste dönemlerde ders almama |
 | Ç4 | Kaydı dondurulan öğrencide ders alma ve süre kontrolleri durur |
 | Ç5 | Azami süre (dondurulan dönemler sayılmaz) |

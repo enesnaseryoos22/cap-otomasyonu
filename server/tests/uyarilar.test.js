@@ -51,9 +51,10 @@ describe('ÇAP: anadal GANO (Ç2) ve sürümlü uyarı', () => {
   let id;
   beforeAll(async () => { id = await ogrenciEkle(`5${ek}1`, 'CAP', 'EEM', '2025-2026 GUZ'); });
 
-  it('GANO eşiğin altına ilk düşüşte uyarı; uyarı kullanılan ayar sürümünü saklar', async () => {
+  // Yönerge Md. 9/1-e: GANO bir defaya mahsus 2,50'nin altına bile düşebilir; ikinci kez 2,72'nin altına düşerse kayıt silinir.
+  it('GANO ilk düşüşte 2,50 altında olsa da yalnız uyarı; uyarı kullanılan ayar sürümünü saklar', async () => {
     const yanit = await post(koordinator, `/api/ogrenciler/${id}/gano`, {
-      donemId: donem['2025-2026 GUZ'].id, deger: '2,60', kaynak: 'TRANSKRIPT',
+      donemId: donem['2025-2026 GUZ'].id, deger: '2,40', kaynak: 'TRANSKRIPT',
     });
     expect(yanit.status).toBe(201);
     const [uyari] = await acikUyarilar(id, 'Ç2');
@@ -71,20 +72,20 @@ describe('ÇAP: anadal GANO (Ç2) ve sürümlü uyarı', () => {
     expect((await post(koordinator, `/api/ogrenciler/${id}/gano`, { ...govde, donemId: donem['2025-2026 BAHAR'].id, deger: '4,5' })).status).toBe(400);
   });
 
-  it('alt sınırın altına düşünce kayıt silme uyarısı; önceki uyarı olduğu gibi kalır', async () => {
-    await post(koordinator, `/api/ogrenciler/${id}/gano`, { donemId: donem['2025-2026 BAHAR'].id, deger: 2.4, kaynak: 'OGRENCI_ISLERI' });
+  it('ikinci kez eşiğin altına düşünce kayıt silme uyarısı; önceki uyarı olduğu gibi kalır', async () => {
+    await post(koordinator, `/api/ogrenciler/${id}/gano`, { donemId: donem['2025-2026 BAHAR'].id, deger: 2.6, kaynak: 'OGRENCI_ISLERI' });
     const uyarilar = await acikUyarilar(id, 'Ç2');
     expect(uyarilar).toHaveLength(2);
-    expect(uyarilar.find((u) => u.hesaplananDeger.seviye === 'KAYIT_SILME').mesaj).toMatch(/alt sınır/);
+    expect(uyarilar.find((u) => u.hesaplananDeger.seviye === 'KAYIT_SILME').mesaj).toMatch(/ikinci kez/);
     // Eski uyarı bugünkü kontrolde artık çıkmıyor: güncel değil olarak işaretlenir, silinmez
     expect(uyarilar.find((u) => u.hesaplananDeger.seviye === 'UYARI').guncel).toBe(false);
   });
 
   it('ayar değişince yeni kontrol yeni sürümle yapılır, eski uyarı değişmez', async () => {
-    // İleri tarihli bir alt sınır sürümü: o tarihte yapılan kontrol yeni sürümü kullanır
+    // İleri tarihli bir alt sınır sürümü (YÖK yorumu gibi): o tarihte yapılan kontrol yeni sürümü kullanır
     const tarih = `${2100 + Math.floor(Math.random() * 800)}-0${1 + Math.floor(Math.random() * 8)}-1${Math.floor(Math.random() * 9)}`;
     const oTarih = new Date(`${tarih}T12:00:00+03:00`);
-    const yeniDeger = (await ayar('cap.anadal_gano_alt_sinir', oTarih)) === 2.3 ? 2.2 : 2.3;
+    const yeniDeger = (await ayar('cap.anadal_gano_alt_sinir', oTarih)) === 2.7 ? 2.65 : 2.7;
     const surum = await post(koordinator, '/api/kural-ayarlari', {
       anahtar: 'cap.anadal_gano_alt_sinir', deger: String(yeniDeger).replace('.', ','), dayanak: 'ÇAP Yön. Md. 9/1-e (test)', gecerlilikBaslangic: tarih,
     });
@@ -93,7 +94,7 @@ describe('ÇAP: anadal GANO (Ç2) ve sürümlü uyarı', () => {
     const oncekiUyarilar = await acikUyarilar(id, 'Ç2');
     const sonuc = (await kurallariDegerlendir(id, { tarih: oTarih })).find((s) => s.kod === 'Ç2');
     expect(sonuc.ayarIdleri).toContain(surum.body.surum.id);
-    expect(sonuc.mesaj).toMatch(/ikinci kez/); // 2,40 artık alt sınırın üstünde, ama ikinci düşüş
+    expect(sonuc.mesaj).toMatch(/alt sınır/); // 2,60 yeni alt sınırın altında
 
     // Kayıtlı uyarılar aynı kaldı
     expect(await acikUyarilar(id, 'Ç2')).toEqual(oncekiUyarilar);
@@ -110,7 +111,7 @@ describe('ÇAP: anadal GANO (Ç2) ve sürümlü uyarı', () => {
   });
 
   it('GANO kaydı gerekçeyle iptal edilir (silinmez)', async () => {
-    const g = (await kart(id)).ganoKayitlari.find((x) => x.deger === 2.4);
+    const g = (await kart(id)).ganoKayitlari.find((x) => x.deger === 2.6);
     expect((await post(koordinator, `/api/gano/${g.id}/iptal`, { gerekce: 'Yanlış dönem girildi' })).status).toBe(200);
     const sonra = (await kart(id)).ganoKayitlari.find((x) => x.id === g.id);
     expect(sonra.iptal).toBe(true);

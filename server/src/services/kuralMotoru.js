@@ -74,7 +74,9 @@ const KURALLAR = {
     };
   },
 
-  // Ç2: anadal GANO eşiğin altına ilk düşüşte uyarı; ikinci düşüşte veya alt sınırın altında kayıt silme uyarısı
+  // Ç2: anadal GANO eşiğin altına ilk düşüşte uyarı; ikinci düşüşte kayıt silme uyarısı (Yönerge Md. 9/1-e).
+  // Alt sınır ayarı 0'dan büyükse ilk düşüşte o sınırın altı da kayıt silme sebebidir (YÖK Yönetmeliği yorumu);
+  // yönergede ilk düşüş için alt sınır yoktur (ayar 0).
   Ç2: async (o, a) => {
     if (!o.sonGano) return null;
     const esik = await a('cap.anadal_gano_esik');
@@ -83,13 +85,14 @@ const KURALLAR = {
     if (g.deger >= esik) return null;
     const dusus = o.ganolar.filter((x) => x.deger < esik).length;
     const deger = { gano: g.deger, donem: g.donemAdi, esik, altSinir: alt, dusus };
-    if (g.deger < alt) {
+    if (alt > 0 && g.deger < alt) {
       return { seviye: SEVIYE.KAYIT_SILME, deger, mesaj: `Anadal GANO ${sayi(g.deger)} (${g.donemAdi}), bir defaya mahsus alt sınır ${sayi(alt)}'in altında. Kayıt silme değerlendirilmeli.` };
     }
     if (dusus >= 2) {
       return { seviye: SEVIYE.KAYIT_SILME, deger, mesaj: `Anadal GANO ${sayi(g.deger)} (${g.donemAdi}) ikinci kez ${sayi(esik)} eşiğinin altında. Kayıt silme değerlendirilmeli.` };
     }
-    return { seviye: SEVIYE.UYARI, deger, mesaj: `Anadal GANO ${sayi(g.deger)} (${g.donemAdi}) ${sayi(esik)} eşiğinin altına düştü. İlk düşüş: bir defaya mahsus ${sayi(alt)}'e kadar izin verilir.` };
+    const izin = alt > 0 ? `bir defaya mahsus ${sayi(alt)}'e kadar izin verilir` : 'yönerge bir defaya mahsus izin verir';
+    return { seviye: SEVIYE.UYARI, deger, mesaj: `Anadal GANO ${sayi(g.deger)} (${g.donemAdi}) ${sayi(esik)} eşiğinin altına düştü. İlk düşüş: ${izin}. İkinci kez ${sayi(esik)}'nin altına düşerse kayıt silinir.` };
   },
 
   // Ç3: mazeretsiz üst üste dönemlerde ders almama
