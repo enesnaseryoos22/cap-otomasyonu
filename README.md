@@ -1,63 +1,132 @@
 # ÇAP ve Yandal Takip Otomasyonu
 
-Selçuk Üniversitesi Teknoloji Fakültesi Bilgisayar Mühendisliği Bölümü için Çift Anadal (ÇAP) ve Yandal (YDP) öğrenci takip sistemi. Tasarım: [docs/TASLAK.md](docs/TASLAK.md).
+Selçuk Üniversitesi Teknoloji Fakültesi Bilgisayar Mühendisliği Bölümü için Çift Anadal (ÇAP) ve Yandal (YDP) öğrenci takip sistemi. Başvuru ve öğrenci seçimi sistemde yapılmaz. Sistem, programa kabul edilmiş öğrencileri mezuniyete ya da ayrılışa kadar takip eder.
 
-**Şu anki aşama:** veritabanı (şema, kurallar, örnek veri). Sunucu ve arayüz henüz yok.
+- **Canlı uygulama:** https://cap-otomasyonu-1.onrender.com (ücretsiz sunucu: uzun süre kullanılmazsa ilk açılış 1 dakika kadar sürebilir)
+- **Tasarım açıklaması:** [docs/TASARIM-ACIKLAMASI.md](docs/TASARIM-ACIKLAMASI.md)
+- **Güvenlik ve sızma testleri:** [docs/GUVENLIK-TESTLERI.md](docs/GUVENLIK-TESTLERI.md)
+- **Kural değerleri, varsayımlar ve kaynak belgeler:** [docs/PROJE-NOTLARI.md](docs/PROJE-NOTLARI.md)
 
-## Gerekenler
+## Test hesapları
+
+Tüm veriler sentetiktir. Şifre: `Demo.2026!`
+
+| E-posta | Rol | Örnek durum |
+| --- | --- | --- |
+| koordinator@ornek.edu.tr | Koordinatör | Tüm işlemler |
+| baskan@ornek.edu.tr | Bölüm Başkanı | Yalnız görüntüler, hiçbir veriyi değiştiremez |
+| ogrenci1@ornek.edu.tr | Öğrenci | Ayşe Yılmaz, yeni ÇAP öğrencisi (EEM → BM) |
+| ogrenci2@ornek.edu.tr | Öğrenci | Mehmet Demir, geçmiş dönem notları olan ÇAP öğrencisi |
+| ogrenci3@ornek.edu.tr | Öğrenci | Zeynep Kaya, YDP öğrencisi (Makine → BM) |
+| — | — | Can Öztürk: hesabı henüz açılmamış öğrenci (koordinatör "Hesap Aç" ile açar) |
+
+Koordinatörün açtığı yeni hesaplarda öğrenci, geçici şifreyle ilk girişte kendi şifresini belirlemek zorundadır.
+
+## Ne yapar?
+
+| Rol | Yapabildikleri |
+| --- | --- |
+| Koordinatör | Öğrenci ekler ve hesap açar. Ders kataloğunu ve yönerge kurallarını (sürümlü) düzenler. Ders seçimlerini, notları ve belgeleri onaylar veya gerekçeyle reddeder. Geçmiş dersleri tek tek ya da CSV ile toplu aktarır. Ek belge ister, mesajlaşır, özel not tutar. Uyarılara bakıp mezuniyet, sertifika ve kayıt silme kararı verir. Formları (FORM01 vb.) yazdırır. |
+| Öğrenci | Yalnız kendi kartını görür. Ders seçer, dönem sonu notunu transkriptle girer, belge yükler, koordinatörle mesajlaşır. Tamamlanan ve kalan AKTS'yi, uyarılarını görür. |
+| Bölüm Başkanı | Koordinatörün gördüğü her şeyi ve işlem kaydını görür; değiştiremez (sunucu ve veritabanı da reddeder). |
+
+Ayrıntılar: [Tasarım açıklaması](docs/TASARIM-ACIKLAMASI.md).
+
+## Teknolojiler
+
+- **Sunucu:** Node.js 24, Express 5, Prisma 6, PostgreSQL 17, Zod (girdi doğrulama), Argon2 (şifre özeti)
+- **Arayüz:** React 19, MUI 9, React Router 7, Vite
+- **Testler:** Vitest ve Supertest (ayrı test veritabanında)
+- **Canlı ortam:** Render (uygulama) ve Neon (PostgreSQL)
+
+## Kurulum (yerel bilgisayar)
+
+### 1. Gerekenler
 - Node.js 24 LTS
 - PostgreSQL 17
 
-## İlk kurulum
-1. Bağımlılıkları kurun:
-   ```
-   cd server
-   npm install
-   ```
-2. Veritabanını Türkçe dil desteğiyle oluşturun (postgres kullanıcısıyla):
-   ```sql
-   CREATE ROLE cap_app LOGIN CREATEDB PASSWORD '...';
-   CREATE DATABASE cap_otomasyonu OWNER cap_app ENCODING 'UTF8'
-     LOCALE_PROVIDER icu ICU_LOCALE 'tr-TR' LOCALE 'C' TEMPLATE template0;
-   CREATE DATABASE cap_otomasyonu_test OWNER cap_app ENCODING 'UTF8'
-     LOCALE_PROVIDER icu ICU_LOCALE 'tr-TR' LOCALE 'C' TEMPLATE template0;
-   ```
-3. `server/.env.example` dosyasını `server/.env` olarak kopyalayın ve veritabanı bağlantısını yazın.
-4. Tabloları oluşturun ve örnek veriyi yükleyin:
-   ```
-   npx prisma migrate deploy
-   npm run db:seed
-   ```
+### 2. Veritabanı
+Veritabanı Türkçe sıralama ve büyük/küçük harf için ICU `tr-TR` ile oluşturulur. `postgres` kullanıcısıyla (`psql -U postgres`):
 
-## Veritabanını görüntüleme
+```sql
+CREATE ROLE cap_app LOGIN CREATEDB PASSWORD 'bir-sifre-secin';
+CREATE DATABASE cap_otomasyonu OWNER cap_app ENCODING 'UTF8'
+  LOCALE_PROVIDER icu ICU_LOCALE 'tr-TR' LOCALE 'C' TEMPLATE template0;
+CREATE DATABASE cap_otomasyonu_test OWNER cap_app ENCODING 'UTF8'
+  LOCALE_PROVIDER icu ICU_LOCALE 'tr-TR' LOCALE 'C' TEMPLATE template0;
+```
+
+Türkçe karakter içeren SQL'i Windows'ta `-c` ile değil, UTF-8 bir dosyadan (`psql -f dosya.sql`) çalıştırın.
+
+### 3. Ayarlar
+`server/.env.example` dosyasını `server/.env` olarak kopyalayın ve doldurun:
+- `DATABASE_URL` ve `DIRECT_URL`: 2. adımdaki veritabanının adresi (yerelde ikisi aynı)
+- `JWT_SECRET`: en az 32 karakterlik rastgele bir değer
+- `DEMO_SIFRE`: test hesaplarının şifresi
+
+`.env` dosyası git'e eklenmez.
+
+### 4. Bağımlılıklar, tablolar ve örnek veri
 ```
 cd server
-npm run db:studio
+npm install
+npm run db:deploy
+npm run db:seed
+
+cd ../client
+npm install
 ```
-http://localhost:5555 adresinde tablolar açılır.
 
-## Örnek veri (sentetik)
-Deneme hesapları veritabanında hazırdır (giriş ekranı sonraki aşamada). Şifreleri: `Demo.2026!`
+`db:deploy` tabloları ve veritabanı kurallarını oluşturur. `db:seed` ders kataloğunu, EEM → BM protokolünü, yönerge ayarlarını ve test hesaplarını yükler. Seed ikinci kez çalıştırılırsa var olan veriye dokunmaz, yalnız eksik ayarları ekler.
 
-| E-posta | Rol | Not |
-| --- | --- | --- |
-| koordinator@ornek.edu.tr | Koordinatör | |
-| baskan@ornek.edu.tr | Bölüm Başkanı | Yalnız görüntüler |
-| ogrenci1@ornek.edu.tr | Öğrenci | Ayşe Yılmaz, yeni ÇAP öğrencisi (EEM) |
-| ogrenci2@ornek.edu.tr | Öğrenci | Mehmet Demir, mevcut ÇAP öğrencisi, geçmiş dönem notları var |
-| ogrenci3@ornek.edu.tr | Öğrenci | Zeynep Kaya, YDP öğrencisi (Makine) |
-| ogrenci4@ornek.edu.tr | — | Can Öztürk, hesabı henüz açılmamış |
+### 5. Çalıştırma
+İki terminalde:
+
+```
+cd server
+npm start          # API: http://localhost:3000
+```
+
+```
+cd client
+npm run dev        # Arayüz: http://localhost:5173
+```
+
+Tarayıcıda http://localhost:5173 adresini açın. Arayüz, `/api` isteklerini 3000 numaralı porttaki sunucuya yönlendirir.
+
+Tek sunucuyla çalıştırmak için önce arayüzü derleyin (`cd client && npm run build`). Sonra `cd server && npm start` ile hem API'yi hem arayüzü http://localhost:3000 adresinden açın.
 
 ## Testler
+
 ```
 cd server
 npm test
 ```
-Veritabanı kurallarını sınar; ayrı bir veritabanında (`cap_otomasyonu_test`) çalışır ve iz bırakmaz.
+
+Testler ayrı bir veritabanında (`cap_otomasyonu_test`) çalışır ve geliştirme verisine dokunmaz. Yavaş bir bilgisayarda zaman aşımı olursa dosyaları sırayla çalıştırın: `npx vitest run --no-file-parallelism`. Kapsam: veritabanı kuralları, yetki, onay akışı, ders takibi, kural motoru ve uyarılar, belge ve dosya kontrolü, mesajlaşma, CSV aktarımı ve sızma testleri. Sonuçlar ve saldırı senaryoları: [docs/GUVENLIK-TESTLERI.md](docs/GUVENLIK-TESTLERI.md).
+
+## Canlı ortama kurulum (Render + Neon)
+
+- **Render:** "Web Service" oluşturulur.
+  - Build komutu: `npm run build`. Bu komut bağımlılıkları kurar, arayüzü derler, tabloları günceller ve seed'i çalıştırır.
+  - Start komutu: `npm start`.
+- **Ortam değişkenleri:** `.env.example` ile aynıdır. Ayrıca `NODE_ENV=production` yazılır. Neon'da `DATABASE_URL` havuzlu adres, `DIRECT_URL` havuzsuz adrestir.
 
 ## Klasörler
-- `server/prisma/schema.prisma`: veritabanı şeması (25 tablo)
-- `server/prisma/migrations/`: tabloları oluşturan ve veritabanı kurallarını (CHECK, tetikleyiciler) ekleyen SQL (3 migration)
-- `server/prisma/seed.js`: örnek veri
-- `server/prisma/veri/`: ders kataloğu ve EEM → BM protokolü (CSV)
-- `server/tests/veritabani.test.js`: veritabanı kuralı testleri
+
+```
+server/
+  prisma/schema.prisma      veri modeli (27 tablo)
+  prisma/migrations/        tablolar ve veritabanı kuralları (CHECK, tetikleyiciler)
+  prisma/seed.js            örnek veri ve yönerge ayarlarının ilk sürümü
+  prisma/veri/              ders kataloğu ve protokol (CSV)
+  src/routes/               API uçları (kimlik, öğrenci, plan, belge, iletişim, kural, aktarım …)
+  src/services/             kural motoru, öğrenci kartı, CSV aktarımı
+  src/lib/                  işlem kaydı, dosya kontrolü, şifre kuralı, ayar okuma
+  src/middleware/kimlik.js  oturum, rol ve CSRF denetimi
+  tests/                    otomatik testler
+client/
+  src/pages/                sayfalar (giriş, paneller, öğrenci kartı, katalog, kurallar, aktarım, formlar)
+  src/components/           ortak bileşenler (tablolar, pencereler, mesajlar, bildirimler)
+docs/                       tasarım açıklaması, güvenlik raporu, proje notları, kaynak belgeler
+```
