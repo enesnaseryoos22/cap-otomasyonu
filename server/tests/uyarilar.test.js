@@ -122,11 +122,12 @@ describe('ÇAP: ders almama (Ç3), azami süre (Ç5), kayıt dondurma (Ç4)', ()
   let id;
   beforeAll(async () => { id = await ogrenciEkle(`5${ek}2`, 'CAP', 'EEM', '2024-2025 GUZ'); });
 
+  // Tüm öğrencileri kontrol eder; test veritabanı silinmediği için her çalıştırmada büyür, süre uzun tutulur.
   it('üst üste iki dönem ders almayan öğrenci için kayıt silme uyarısı', async () => {
     await post(koordinator, '/api/kurallar/kontrol');
     const [uyari] = await acikUyarilar(id, 'Ç3');
     expect(uyari.hesaplananDeger.seviye).toBe('KAYIT_SILME');
-  });
+  }, 120_000);
 
   it('mazeretli dönem ders almama hesabına girmez', async () => {
     const yanit = await post(koordinator, `/api/ogrenciler/${id}/izinler`, {
