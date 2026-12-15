@@ -1,0 +1,12 @@
+# İmaja girmeyecek dosyalar: bağımlılıklar imajda yeniden kurulur; gizli ayarlar ve büyük dosyalar girmez.
+**/node_modules
+**/.env
+**/.env.*
+.git
+.neon
+client/dist
+server/depolama
+server/tests
+docs
+*.exe
+*.log

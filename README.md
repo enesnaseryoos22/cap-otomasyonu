@@ -40,7 +40,37 @@ Ayrıntılar: [Tasarım açıklaması](docs/TASARIM-ACIKLAMASI.md).
 - **Testler:** Vitest ve Supertest (ayrı test veritabanında)
 - **Canlı ortam:** Render (uygulama) ve Neon (PostgreSQL)
 
-## Kurulum (yerel bilgisayar)
+## Docker ile çalıştırma
+
+Node.js ve PostgreSQL kurmadan, uygulamayı ve veritabanını birlikte çalıştırır. Gereken tek şey [Docker Desktop](https://www.docker.com/products/docker-desktop/) (Windows'ta WSL 2 ile) ya da Docker Engine ve Docker Compose'tur.
+
+### 1. Ayarlar
+Kök klasördeki `.env.example` dosyasını `.env` olarak kopyalayın ve doldurun:
+- `POSTGRES_PASSWORD`: veritabanı şifresi (yalnız harf ve rakam)
+- `JWT_SECRET`: en az 32 karakterlik rastgele bir değer
+- `DEMO_SIFRE`: test hesaplarının şifresi (şifre kurallarına uymalı: en az 10 karakter, harf ve rakam, yaygın olmayan)
+
+### 2. İmajı oluşturma ve çalıştırma
+```
+docker compose up --build
+```
+
+- İlk çalıştırmada uygulama imajı (`cap-otomasyonu:latest`) oluşturulur, PostgreSQL 17 imajı indirilir.
+- Veritabanı ICU `tr-TR` ile oluşturulur. Uygulama açılırken tabloları kurar ve örnek veriyi yükler.
+- `Sunucu çalışıyor` yazısı görününce tarayıcıda http://localhost:3000 adresini açın. Test hesapları yukarıdadır; şifre `.env` dosyasındaki `DEMO_SIFRE` değeridir.
+
+### 3. Durdurma ve sıfırlama
+```
+docker compose down       # durdurur; veri korunur
+docker compose down -v    # durdurur ve veritabanını siler (sonraki açılışta örnek veri yeniden yüklenir)
+```
+
+### İmajın içeriği
+- `Dockerfile` iki aşamalıdır. Önce arayüz derlenir, sonra sunucu kurulur. Derlenmiş arayüz sunucu tarafından aynı adresten verilir.
+- `.dockerignore`, `node_modules`, `.env` dosyaları, testler ve belgeler gibi gereksiz ve gizli dosyaları imajın dışında tutar.
+- `docker-compose.yml` iki servis tanımlar: `veritabani` (PostgreSQL 17, veri `veri` biriminde kalıcıdır) ve `uygulama` (3000 numaralı port).
+
+## Kurulum (yerel bilgisayar, Docker'sız)
 
 ### 1. Gerekenler
 - Node.js 24 LTS
@@ -130,4 +160,7 @@ client/
   src/pages/                sayfalar (giriş, paneller, öğrenci kartı, katalog, kurallar, aktarım, formlar)
   src/components/           ortak bileşenler (tablolar, pencereler, mesajlar, bildirimler)
 docs/                       tasarım açıklaması, güvenlik raporu, proje notları, kaynak belgeler
+Dockerfile                  uygulama imajı (arayüz + sunucu)
+docker-compose.yml          uygulama ve PostgreSQL birlikte
+.env.example                Docker Compose ayarları (.env olarak kopyalanır)
 ```

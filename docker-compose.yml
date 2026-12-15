@@ -1,0 +1,37 @@
+# Uygulama ve PostgreSQL birlikte çalışır. Ayarlar kök klasördeki .env dosyasından okunur
+# (.env.example dosyasını .env olarak kopyalayıp doldurun). Ayrıntı: README.md "Docker ile çalıştırma".
+services:
+  veritabani:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: cap_app
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?.env dosyasında POSTGRES_PASSWORD tanımlı değil}
+      POSTGRES_DB: cap_otomasyonu
+      # Türkçe sıralama ve büyük/küçük harf için ICU tr-TR (yerel kurulumdaki veritabanıyla aynı)
+      POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale-provider=icu --icu-locale=tr-TR --locale=C"
+    volumes:
+      - veri:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cap_app -d cap_otomasyonu"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  uygulama:
+    build: .
+    image: cap-otomasyonu:latest
+    depends_on:
+      veritabani:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://cap_app:${POSTGRES_PASSWORD}@veritabani:5432/cap_otomasyonu
+      DIRECT_URL: postgresql://cap_app:${POSTGRES_PASSWORD}@veritabani:5432/cap_otomasyonu
+      JWT_SECRET: ${JWT_SECRET:?.env dosyasında JWT_SECRET tanımlı değil}
+      DEMO_SIFRE: ${DEMO_SIFRE:?.env dosyasında DEMO_SIFRE tanımlı değil}
+      # Yerelde HTTP ile açıldığı için güvenli (yalnız HTTPS) çerez kapalıdır. HTTPS arkasında production yazılır.
+      NODE_ENV: development
+    ports:
+      - "3000:3000"
+
+volumes:
+  veri:
