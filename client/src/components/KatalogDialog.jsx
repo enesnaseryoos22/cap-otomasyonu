@@ -8,7 +8,8 @@ import { DERS_TURU } from '../etiketler.js';
 
 // Ders kataloğundan ders seçme penceresi. Katalog dışı ders girilemez.
 // sec(ders): seçim işlemi (öğrenci: onaya gönderir; koordinatör: gerekçeyle ekler). Mesaj dönerse gösterilir.
-// protokolFiltresi: öğrencide "yalnız protokoldeki dersler" anahtarı.
+// protokolFiltresi: öğrencide "yalnız protokoldeki dersler" anahtarı. Protokolü olmayan öğrencide
+// (Yandal) anahtar gösterilmez ve bütün katalog listelenir.
 export default function KatalogDialog({ acik, kapat, sec, plandakiKodlar, baslik = 'Ders Kataloğu', bilgi, protokolFiltresi = false }) {
   const [dersler, setDersler] = useState([]);
   const [arama, setArama] = useState('');
@@ -20,9 +21,10 @@ export default function KatalogDialog({ acik, kapat, sec, plandakiKodlar, baslik
     if (acik) api('/katalog').then((v) => setDersler(v.dersler)).catch((e) => setHata(e.message));
   }, [acik]);
 
+  const protokolVar = protokolFiltresi && dersler.some((d) => d.protokolde);
   const aranan = arama.trim().toLocaleLowerCase('tr-TR');
   const liste = dersler.filter((d) =>
-    (!yalnizProtokol || d.protokolde)
+    (!protokolVar || !yalnizProtokol || d.protokolde)
     && (d.kod.toLocaleLowerCase('tr-TR').includes(aranan) || d.ad.toLocaleLowerCase('tr-TR').includes(aranan)));
 
   async function secildi(d) {
@@ -42,7 +44,7 @@ export default function KatalogDialog({ acik, kapat, sec, plandakiKodlar, baslik
       <DialogContent>
         <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ my: 1, alignItems: 'center' }}>
           <TextField label="Ders kodu veya adı" size="small" fullWidth value={arama} onChange={(e) => setArama(e.target.value)} />
-          {protokolFiltresi && (
+          {protokolVar && (
             <FormControlLabel
               control={<Switch checked={yalnizProtokol} onChange={(e) => setYalnizProtokol(e.target.checked)} />}
               label="Yalnız protokoldeki dersler"
