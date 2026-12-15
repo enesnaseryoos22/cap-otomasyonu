@@ -65,6 +65,14 @@ docker compose down       # durdurur; veri korunur
 docker compose down -v    # durdurur ve veritabanını siler (sonraki açılışta örnek veri yeniden yüklenir)
 ```
 
+### Temiz ortam testi (15 Aralık 2026)
+Depo boş bir klasöre klonlandı, yalnız `.env` oluşturuldu ve boş bir veritabanıyla `docker compose up --build` çalıştırıldı (Windows 11, Docker Desktop 29.10, WSL 2):
+- İmaj oluştu. Açılışta tablolar kuruldu ve örnek veri yüklendi (118 ders, yönerge ayarları, test hesapları).
+- Arayüz http://localhost:3000 adresinde açıldı. Altı test hesabıyla giriş yapıldı (tarayıcıda ve API ile).
+- Öğrenci hesabı koordinatör sayfasına erişemedi (403).
+- Veritabanında Türkçe sıralama (Cam, Çay, Ilık, İnce …) ve büyük harf (`istanbul ılık` → `İSTANBUL ILIK`) doğru çalıştı.
+- Uygulama yeniden başlatıldı. Veri korundu, örnek veri ikinci kez yüklenmedi.
+
 ### İmajın içeriği
 - `Dockerfile` iki aşamalıdır. Önce arayüz derlenir, sonra sunucu kurulur. Derlenmiş arayüz sunucu tarafından aynı adresten verilir.
 - `.dockerignore`, `node_modules`, `.env` dosyaları, testler ve belgeler gibi gereksiz ve gizli dosyaları imajın dışında tutar.
